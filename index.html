@@ -27,7 +27,7 @@
 <link rel="preload" href="assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" imagesrcset="assets/img/initial-y-360.webp 360w, assets/img/initial-y-640.webp 640w, assets/img/initial-y-1024.webp 1024w, assets/img/initial-y.webp 1440w" imagesizes="(max-width: 520px) 73vw, (max-width: 760px) 380px, (max-width: 1100px) 43vw, (max-width: 1580px) 37vw, 600px">
 <link rel="preload" href="assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="portfolio.css?v=5">
+<link rel="stylesheet" href="portfolio.css?v=6">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Yunus Alper Körükcü", "jobTitle": "Senior Data Engineer", "url": "https://alperkorukcu.github.io/", "image": "https://alperkorukcu.github.io/assets/img/alper-portrait.jpg", "email": "mailto:alperkorukcu@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "Berlin", "addressCountry": "DE"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Karabük University"}, "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Google Cloud Certified Professional Data Engineer"}, "knowsAbout": ["Apache Kafka", "Spark Structured Streaming", "Apache Spark", "Oracle GoldenGate", "Apache Airflow", "Google Cloud", "BigQuery", "Dataproc", "Dataflow", "Pub/Sub", "Cloud Storage (GCS)", "Identity and Access Management (IAM)", "Spec-driven development", "Apache Impala", "Apache Hive", "HBase", "PostgreSQL", "SQL", "Python", "Data modeling"], "sameAs": ["https://www.linkedin.com/in/yunus-alper-korukcu/", "https://alper-korukcu.medium.com/", "https://github.com/alperkorukcu"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "The Waking Worlds, Episode One", "author": [{"@type": "Person", "name": "Yunus Alper Körükcü", "url": "https://alperkorukcu.github.io/"}, {"@type": "Person", "name": "Fırat Keleş"}], "url": "https://thewakingworlds.com/", "genre": ["Science fiction", "Fantasy"], "inLanguage": "en", "image": "https://alperkorukcu.github.io/assets/img/ww-front.webp", "workExample": [{"@type": "Book", "bookFormat": "https://schema.org/EBook", "url": "https://www.amazon.de/dp/B0HLT3CZ99"}, {"@type": "Book", "bookFormat": "https://schema.org/Paperback", "url": "https://www.amazon.de/dp/B0HLSNVBLF"}, {"@type": "Book", "bookFormat": "https://schema.org/Hardcover", "url": "https://www.amazon.de/dp/B0HLVRRJGW"}]}</script>
 <script src="js/portfolio.js?v=5" defer></script>
@@ -88,11 +88,11 @@
     </svg></a>
     <button class="toggle" aria-expanded="false" aria-label="Menu" aria-controls="nav" hidden><svg class="icon menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
     <nav id="nav" aria-label="Main">
+      <a href="#about">About</a>
       <a href="#work">Work</a>
       <a href="#lineage">Experience</a>
       <a href="#schema">Stack</a>
       <a href="#writing">Writing</a>
-      <a href="#about">About</a>
     </nav>
     <div class="utilities">
       <button id="replay" type="button" aria-label="Replay terminal intro" title="Replay terminal intro" hidden>
@@ -111,7 +111,7 @@
   <div class="intro">
     <canvas class="signal" aria-hidden="true"></canvas>
     <div class="summary">
-      <div class="status"><span>Available for work</span><span><svg class="icon pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg> Berlin, Germany</span></div>
+      <div class="status"><span>Available for opportunities</span><span><svg class="icon pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg> Berlin, Germany</span></div>
       <h1 id="name" aria-label="Yunus Alper Körükcü">Yunus Alper <br>Körükcü<span aria-hidden="true">.</span></h1>
       <p class="role">Senior Data Engineer</p>
       <p class="pitch">Builds real-time data platforms with Kafka and Spark. Leads engineering teams through complex migrations while keeping critical systems online.</p>
@@ -142,6 +142,22 @@
     <div><dt>Platform availability</dt><dd>99.9<span>%</span></dd></div>
     <div><dt>Pipeline throughput</dt><dd>10<span>×</span></dd></div>
   </dl>
+</section>
+<section class="wrap section about" id="about" aria-labelledby="aboutT">
+  <div class="portrait">
+    <img src="assets/img/alper-portrait.jpg" width="900" height="900" alt="Yunus Alper Körükcü" loading="lazy">
+  </div>
+  <div>
+    <p class="eyebrow mono">Profile</p>
+    <h2 id="aboutT">About Alper</h2>
+    <p class="lead">Alper is a Berlin-based data engineer whose first pipelines processed electricity meter readings. His work now spans platform architecture, performance tuning and mentoring engineers.</p>
+    <p>Outside work, he follows space exploration and automotive engineering. He also co-wrote a <a href="#book">science fiction novel</a> with a friend.</p>
+    <dl class="facts">
+      <div><dt>Work permit</dt><dd>EU Blue Card · No sponsorship needed</dd></div>
+      <div><dt>Languages</dt><dd>English (fluent), Turkish (native), German (A1)</dd></div>
+      <div><dt>Education</dt><dd>BSc Computer Engineering, Karabük University</dd></div>
+    </dl>
+  </div>
 </section>
 <section class="wrap section feature" id="work" aria-labelledby="ddsT">
   <div>
@@ -311,22 +327,6 @@
     </ul>
   </details>
 </section>
-<section class="wrap section about" id="about" aria-labelledby="aboutT">
-  <div class="portrait">
-    <img src="assets/img/alper-portrait.jpg" width="900" height="900" alt="Yunus Alper Körükcü" loading="lazy">
-  </div>
-  <div>
-    <p class="eyebrow mono">Profile</p>
-    <h2 id="aboutT">About Alper</h2>
-    <p class="lead">Alper is a Berlin-based data engineer whose first pipelines processed electricity meter readings. His work now spans platform architecture, performance tuning and mentoring engineers.</p>
-    <p>Outside work, he follows space exploration and automotive engineering. He also co-wrote a <a href="#book">science fiction novel</a> with a friend.</p>
-    <dl class="facts">
-      <div><dt>Work permit</dt><dd>EU Blue Card · No sponsorship needed</dd></div>
-      <div><dt>Languages</dt><dd>English (fluent), Turkish (native), German (A1)</dd></div>
-      <div><dt>Education</dt><dd>BSc Computer Engineering, Karabük University</dd></div>
-    </dl>
-  </div>
-</section>
 <div id="beyond">
   <canvas class="sky" aria-hidden="true"></canvas>
   <article class="wrap book" id="book" aria-labelledby="wwT">
@@ -356,7 +356,7 @@
   <div>
     <p class="eyebrow mono">Available immediately</p>
     <h2 id="contactT">Let’s talk<span>.</span></h2>
-    <p>Open to Senior Data Engineer and Data Platform Engineer roles. Based in Berlin with an EU Blue Card. No sponsorship required.</p>
+    <p>Open to Senior Data Engineer and Data Platform Engineer opportunities. Based in Berlin with an EU Blue Card. No sponsorship required.</p>
   </div>
   <div class="reach">
     <div class="email">

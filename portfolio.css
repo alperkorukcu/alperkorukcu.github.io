@@ -376,8 +376,9 @@ footer .icon { width: 14px; height: 14px }
 @media (max-width: 380px) {
   .actions { gap: 8px }
   .actions .button { padding-inline: 12px; font-size: 13px; gap: 6px }
-  .status { gap: 8px }
-  .status span + span { padding-left: 8px }
+  .status { gap: 6px }
+  .status span + span { padding-left: 6px }
+  .status span:first-child::before { margin-right: 0 }
   .status span { gap: 5px }
   .email a { font-size: 6.5vw }
 }
