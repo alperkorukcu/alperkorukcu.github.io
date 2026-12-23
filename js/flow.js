@@ -129,7 +129,9 @@ const initials = (() => {
       float highlight=.5+.5*sin(stripe+clock*.92);
       float v=.49+.32*top+.043*local.y+.11*layer+.075*depth+.18*fresnel+.13*highlight;
       v*=.59+.41*max(layer,abs(local.z)/.069);
-      vec3 base=mix(vec3(.36,.028,.001),vec3(1.,.232,.013),clamp(v*1.14,0.,1.));
+      // Use the explicit color ramp. Metal can drop the red term when mix
+      // with a 1.0 endpoint is combined with the highlights below.
+      vec3 base=vec3(.36,.028,.001)+vec3(.64,.204,.012)*clamp(v*1.14,0.,1.);
       base+=vec3(.32,.147,.05)*pow(max(0.,v),2.);
       base+=(vec3(1.,.68,.37)*gleam*.78+vec3(.6,.23,.09)*fresnel);
       float ray=fract(edge*.21+clock*.42+layer*7.1);
