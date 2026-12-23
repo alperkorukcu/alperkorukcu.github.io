@@ -12,43 +12,51 @@
   function canvasView(element, render) {
     const ctx = element.getContext('2d');
     if (!ctx) return;
-    let width, height, last = -1;
+    let width, height, last = -1, dirty=true;
+    new ResizeObserver(()=>{
+      dirty=true;
+      motion.request(element);
+    }).observe(element);
+    // Defer backing-store allocation until the canvas actually enters view.
     const size = () => {
+      dirty=false;
       width=element.clientWidth; height=element.clientHeight;
-      const ratio=Math.min(1.7,devicePixelRatio,2100/width);
+      const ratio=Math.min(element.classList.contains("signal")?1.25:1.6,devicePixelRatio,1850/width);
       element.width=Math.round(width*ratio);
       element.height=Math.round(height*ratio);
       ctx.setTransform(ratio,0,0,ratio,0,0);
       last=-1;
-      motion.request();
     };
-    new ResizeObserver(size).observe(element);
-    size();
     motion.register(element,(time,dt,moving)=>{
-      if (moving && time-last<1/45) return;
+      if (dirty) size();
+      if (moving && time-last<1/32) return;
       last=time;
       ctx.clearRect(0,0,width,height);
-      render(ctx,width,height,moving?time:0,moving);
+      return render(ctx,width,height,moving?time:0,moving);
     });
   }
 
   // Packets move along a family of curves. A pointer bends the local field.
   function signal() {
     const canvas = $('.signal');
-    let mouseX=0, mouseY=0, x=0, y=0, force=0, target=0;
+    let mouseX=0, mouseY=0, x=0, y=0, force=0, target=0, lastInput=-2, elapsed=0;
     $('.intro').addEventListener('pointermove',event=>{
+      if(!motion.active || event.pointerType==='touch')return;
+      lastInput=elapsed;
+      motion.request(canvas);
       const rect=canvas.getBoundingClientRect();
       mouseX=event.clientX-rect.left;
       mouseY=event.clientY-rect.top;
       target=1;
     },{passive:true});
-    $('.intro').addEventListener('pointerleave',()=>target=0);
+    $('.intro').addEventListener('pointerleave',()=>{ target=0; lastInput=elapsed; motion.request(canvas); });
     const stars = Array.from({length:360},(_,i)=>[random(i+1),random(i+500),random(i+2000)]);
     const lanes = Array.from({length:57},(_,i)=>({
       v:i/56-.5, n:random(i+24), a:random(i+101)*tau,
       rate:.036+.08*random(i+1002)
     }));
     canvasView(canvas,(ctx,w,h,t,moving)=>{
+      elapsed=t;
       const mobile=w<=760;
       force=moving?force+(target-force)*.13:0;
       x+=(mouseX-x)*.16;
@@ -103,6 +111,7 @@
         }
       }
       ctx.globalAlpha=1;
+      if(t>=15.5 && t-lastInput>1) return false;
     });
   }
 
@@ -189,7 +198,6 @@
     },{threshold:.12});
     all('h2, .stats dd,.jobs article,.tools div,.results div,.writing li,.credential,.facts div').forEach(el=>watch.observe(el));
     if($('.plates')) watch.observe($('.plates'));
-    else $('.machine').addEventListener('assembled',()=>watch.observe($('.plates')),{once:true});
   }
 
   function scrollEffects() {
@@ -197,11 +205,12 @@
     const rail=$('.rail');
     const jobs=$('.jobs');
     const ticker=$('.ticker');
-    const items = ['Kafka','Spark','Airflow','BigQuery','Python','SQL','GoldenGate','HBase'];
+    const items = ['Kafka','Spark','Airflow','Google Cloud','BigQuery','Python','SQL','GoldenGate','HBase'];
     const line=document.createElement('div');
     line.innerHTML=items.map(label=>'<span>'+label+'</span>').join('');
     ticker.append(line,line.cloneNode(true),line.cloneNode(true));
-    let scroll=window.scrollY, boost=0, shift=0;
+    let scroll=window.scrollY, boost=0, shift=0, tickerWidth=line.offsetWidth;
+    new ResizeObserver(()=>tickerWidth=line.offsetWidth).observe(line);
     function update(){
       const box = jobs.getBoundingClientRect();
       const p=clamp((innerHeight*.65-box.top)/box.height);
@@ -216,7 +225,7 @@
     motion.register(ticker,(t,dt,moving)=>{
       if (!moving) { boost=0; return; }
       boost*=exp(-dt*5);
-      const length=line.offsetWidth;
+      const length=tickerWidth;
       shift=(shift+(47+clamp(boost*4,-650,650))*dt+length)%length;
       ticker.style.setProperty('--distance',-shift+'px');
     });
@@ -406,8 +415,8 @@
     observer.observe(button);
   }
 
-  // Each miniature has a still and a 6 x 6 turntable. Fetch the turntable only
-  // on interest, so a first visit doesn't pay for a rotation the user may skip.
+  // Each miniature plays a single turn on entry. Stills stay in place until
+  // the turntable is decoded, or throughout a reduced-motion visit.
   function miniatures() {
     for(const view of all('.model-view')) {
       const button=view.querySelector('button');
@@ -422,23 +431,30 @@
           return true;
         }).catch(()=>{ button.hidden=true;return false; });
       };
-      button.hidden=false;
-      button.addEventListener('pointerenter',load);
-      button.addEventListener('focus',load);
-      button.addEventListener('click',async()=>{
+      const entry=new IntersectionObserver(entries=>{
+        if(!entries.some(item=>item.isIntersecting)) return;
+        entry.disconnect();
+        if(motion.active && !navigator.connection?.saveData) spin();
+      },{threshold:.55});
+      async function spin() {
+        entry.disconnect();
         load();
         if (await asset && motion.active) {
           step=0;
           view.classList.add('turning');
-          motion.request();
+          motion.request(view);
         }
-      });
+      }
+      entry.observe(view);
+      button.hidden=false;
+      button.addEventListener('focus',load);
+      button.addEventListener('click',spin);
       motion.register(view,(_,dt,moving)=>{
-        if (!view.classList.contains('turning')) return;
-        if(!moving || (step+=dt/1.53)>=1) {
+        if (!view.classList.contains('turning')) return false;
+        if(!moving || (step+=dt/2.5)>=1) {
           view.classList.remove('turning');
           last=-1;
-          return;
+          return false;
         }
         const frame=Math.round(36*step*step*(3-2*step))%36;
         if(frame===last) return;
@@ -477,11 +493,12 @@
     const orbit=$('#orbit-panel');
     if (!orbit.getContext('2d')) return;
     const groups=[
-      ['Kafka','Spark','GoldenGate','Pub/Sub'],
-      ['BigQuery','HBase','Hive','Impala','Hadoop','PostgreSQL','Oracle','Superset'],
+      ['Kafka','Spark','GoldenGate'],
+      ['BigQuery','Dataproc','Dataflow','Pub/Sub','GCS','IAM'],
+      ['HBase','Hive','Impala','Hadoop','PostgreSQL','Oracle','Superset'],
       ['Python','SQL','Java','C#','Shell'],
       ['Airflow','Docker','Linux','Git','CI/CD','PyTest','Lineage','Monitoring'],
-      ['Claude Code','Codex']
+      ['Spec-driven','Claude Code','Codex']
     ];
     const controls=all('.tools dt').map((term,i)=>{
       const button=document.createElement('button');

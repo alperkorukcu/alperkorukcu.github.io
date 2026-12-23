@@ -405,9 +405,9 @@ main { overflow-x: clip }
 .stage::before { inset:-25% -27%; background:radial-gradient(closest-side, #f2430028 5%, #f3430012 46%, transparent 90%); mask-image:none }
 .stage::after { opacity:.65 }
 #sculpture figcaption { padding-inline:6%; position:relative; z-index:2 }
-.model .grab { cursor:grab; pointer-events:auto; touch-action:pan-y; border-radius:48%; -webkit-tap-highlight-color:transparent }
+.model .grab { cursor:grab; pointer-events:auto; touch-action:pan-y; border-radius:5%; -webkit-tap-highlight-color:transparent }
 .model .grab:active { cursor:grabbing }
-.knot { inset:-10%; width:120%; height:120% }
+.knot, .model>img { inset:-10%; width:120%; height:120%; max-width:none }
 #remix, .run { display:inline-flex; align-items:center; gap:10px; min-height:44px; letter-spacing:inherit; text-transform:uppercase; color:var(--ink) }
 #remix .icon { width:18px; height:18px }
 #remix:hover, .run:hover { color:var(--orange) }
@@ -424,9 +424,9 @@ main { overflow-x: clip }
 .run[aria-pressed=true] svg { background:currentColor; width:10px; height:10px }
 .still .run { display:none }
 .machine { isolation:isolate; background-color:transparent }
-.machine.exploded>img { display:none }
+
 .plates { width:min(94%,31vw,460px); margin:auto; aspect-ratio:1; position:relative; transform-style:preserve-3d; cursor:pointer }
-.plates .layer { position:absolute; width:100%; inset:0; height:100%; pointer-events:none; transform:translateY(var(--shift)) scale(.95); filter:brightness(.7); transition:transform .75s cubic-bezier(.2,.82,.22,1.22),filter .65s }
+.plates .layer { margin:0; position:absolute; width:100%; inset:0; height:100%; pointer-events:none; transform:translateY(var(--shift)) scale(.95); filter:brightness(.7); transition:transform .75s cubic-bezier(.2,.82,.22,1.22),filter .65s }
 .layer:nth-child(1){ z-index:3 }
 .layer:nth-child(2){ z-index:2 }
 .layer:nth-child(3){ z-index:1 }
@@ -485,7 +485,7 @@ h1 { perspective:800px }
 .sparks { position:fixed; z-index:16; inset:0; pointer-events:none; overflow:hidden }
 .sparks i { position:absolute; width:4px; height:4px; background:var(--orange); box-shadow:0 0 6px #ff5a13; pointer-events:none }
 .sparks i:nth-child(3n){ width:3px; height:3px; border-radius:50%; background:#fff1cf }
-.status span:first-child::before { animation:pulse 2.2s ease-out infinite }
+.status span:first-child::before { animation:pulse 2.2s ease-out 5 }
 @keyframes pulse { 0% { box-shadow:0 0 0 2px #56df9850 } 70%,100% { box-shadow:0 0 0 10px #56df9800 } }
 .still { scroll-behavior:auto }
 .still *, .still *::before,.still *::after { animation:none !important; transition:none !important }

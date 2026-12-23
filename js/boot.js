@@ -17,63 +17,67 @@
   const smooth = n => { n=clamp(n); return n*n*(3-2*n); };
   const starts = [0,.48,.86,1.21,1.57,1.94];
   const ready = 2.26, open = 2.63, end = 3.46;
-  let frame, timeout, origin, size, renderCloud;
+  let frame, timeout, origin, size, renderCloud, lastCloud;
 
-  // Project the same tube, normals and occlusion as flow.js. Packets fly in
-  // on horizontal lanes, then settle onto their vertices in ring order.
-  function pointCloud({mesh, rings, sides}) {
-    const stride = sides+1;
-    const spread = Float32Array.from({length:rings*stride}, () => Math.random());
-    const palette = ['#97200b','#e2360b','#f64a0d','#ff5e0d','#ff7219','#ff9d3e','#ffce7e','#fff4ca'];
+  // Project a sparse sampling of the same Y as the hero. This geometry is
+  // only created if the terminal plays, and is shared by subsequent replays.
+  function pointCloud({glyphs,spans}) {
+    const points=[];
+    const step=.065;
+    function put(x,y,z,light) {
+      points.push([x,y,z,light,Math.random()]);
+    }
+    for(let y=-3.1;y<3.06;y+=step) {
+      const row=spans(glyphs[0],y);
+      for(let j=0;j<row.length;j+=2){
+        for(let x=row[j];x<row[j+1];x+=step)put(x,y,1,.6+.28*sin(x*.93+y*.85));
+      }
+    }
+    const edge=glyphs[0][0];
+    for(let i=0;i<edge.length;i++){
+      const [x,y,nx,ny]=edge[i], [u,v]=edge[(i+1)%edge.length];
+      const n=Math.ceil(Math.hypot(u-x,v-y)/step);
+      for(let k=0;k<n;k++)for(let j=0;j<13;j++){
+        put(x+(u-x)*k/n,y+(v-y)*k/n,j*.151-.91,.41+.32*ny+.18*nx);
+      }
+    }
+    const palette=['#962611','#de310b','#f64a0d','#ff5e0d','#ff7219','#ff9d3e','#ffce7e','#fff4ca'];
     return time => {
-      const wind = (1-clamp(time/ready))**2;
-      const x = .07-wind*1.08, y = .325+wind*3.1, z = .91-wind*1.36;
-      const sx=sin(x), cx=cos(x), sy=sin(y), cy=cos(y), sz=sin(z), cz=cos(z);
-      const scan = clamp((time-.5)/1.63);
-      const scanY = size*(.25+scan);
-      const heat = sin(PI*clamp((time-ready)/.39));
-      beam.style.transform = 'translateY('+scan*size+'px)';
-      beam.style.opacity = clamp(12*Math.min(scan,1-scan));
+      const wind=(1-clamp(time/ready))**2;
+      const x=.21-wind*1.08,y=.41+wind*3.1,z=.075-wind*1.36;
+      const sx=sin(x),cx=cos(x),sy=sin(y),cy=cos(y),sz=sin(z),cz=cos(z);
+      const scan=clamp((time-.5)/1.63);
+      const scanY=size*(.25+scan);
+      const heat=sin(PI*clamp((time-ready)/.39));
+      beam.style.transform='translateY('+scan*size+'px)';
+      beam.style.opacity=clamp(12*Math.min(scan,1-scan));
       ctx.clearRect(0,0,size*1.5,size*1.5);
-      ctx.globalCompositeOperation = 'lighter';
-      const unit = Math.max(1,size/390);
-      const pixel = unit*(1.42+.4*heat);
-      const scale = size*(.133-.031*wind+.005*heat);
-      const center = size*.75;
-      const small = size<320;
-      for(let i=0;i<rings;i++) {
-        const u = i/rings;
-        const pulse = (u*6-time*1.55+6)%1;
-        const wave = cos(u*PI*12-time*5);
-        // An interleaved sweep builds all three lobes together.
-        const arrival = (u*3)%1;
-        for(let j=0;j<sides;j+=small?2:1) {
-          const index = i*stride+j, k = index*7, r = spread[index];
-          const loose = 1-smooth((time-r*.54-arrival*.96+.14)/.73);
-          if (loose>.82 && r>.28) continue;
-          const vx=mesh[k], vy=mesh[k+1]*cx-mesh[k+2]*sx, vz=mesh[k+1]*sx+mesh[k+2]*cx;
-          const rx=vx*cy-vz*sy, depth=vx*sy+vz*cy;
-          const zoom=scale/(1-depth*.025);
-          let a=center+(rx*cz-vy*sz+.04)*zoom;
-          let b=center-(rx*sz+vy*cz-.075)*zoom;
-          const ny=mesh[k+4]*cx-mesh[k+5]*sx, nz=mesh[k+4]*sx+mesh[k+5]*cx;
-          const front=mesh[k+3]*sy+nz*cy;
-          if(front<-.05 && loose<.01 && j%4) continue;
-          const light=mesh[k+6]*(.52+.39*front+.23*ny+.10*wave);
-          const beamDist=abs(b-scanY)/size;
-          const highlight=beamDist<.042 ? 1-beamDist/.042 : 0;
-          const spark=pulse<.086 && j%6===0;
-          if(loose>0) {
-            a+=loose*size*((index%2?1:-1)*(.46+r+.15*wave));
-            b+=loose*(size*(.15+.019*(index%64))-b);
-          }
-          if(heat && i%18<3) a+=heat*wave*size*.056;
-          const energy=clamp(light+.55*highlight+.22*heat+(spark?.48:0));
-          ctx.fillStyle=palette[Math.floor(energy*7)];
-          ctx.globalAlpha=clamp((.56+.61*energy+.32*highlight)*(front<-.05?.32:1)*(1-loose*.76));
-          const dot=pixel*(spark?1.65:1);
-          ctx.fillRect(a,b,dot+loose*unit*(3+15*r),dot);
+      ctx.globalCompositeOperation='lighter';
+      const unit=Math.max(.84,size/365);
+      const pixel=unit*(1.54+.34*heat);
+      const scale=size*(.132-.031*wind+.005*heat);
+      const center=size*.75;
+      for(let i=0;i<points.length;i++){
+        const [vx,v0,v1,light,r]=points[i];
+        const loose=1-smooth((time-r*.54-(3.06-v0)*.153+.14)/.73);
+        if(loose>.82 && r>.28)continue;
+        const vy=v0*cx-v1*sx,vz=v0*sx+v1*cx;
+        const rx=vx*cy-vz*sy,depth=vx*sy+vz*cy;
+        const zoom=scale/(1-depth*.021);
+        let a=center+(rx*cz-vy*sz)*zoom;
+        let b=center-(rx*sz+vy*cz)*zoom;
+        const highlight=Math.max(0,1-abs(b-scanY)/(size*.05));
+        if(loose>0) {
+          a+=loose*size*((i%2?1:-1)*(.46+r+.12*sin(v0*5-time*4)));
+          b+=loose*(size*(.15+.019*(i%64))-b);
         }
+        if(heat && i%18<3)a+=heat*sin(v0*5)*size*.056;
+        const spark=(i+Math.floor(time*43))%67===0;
+        const energy=clamp(light+.55*highlight+.2*heat+(spark?.48:0));
+        ctx.fillStyle=palette[Math.floor(energy*7)];
+        ctx.globalAlpha=clamp((.59+.5*energy+.33*highlight)*(1-loose*.74));
+        const dot=pixel*(spark?1.58:1);
+        ctx.fillRect(a,b,dot+loose*unit*(3+15*r),dot);
       }
       ctx.globalAlpha=1;
     };
@@ -81,6 +85,7 @@
 
   function resize() {
     if (!dialog.open) return;
+    lastCloud=-1;
     size = canvas.parentElement.clientWidth;
     const ratio = Math.min(1.7,devicePixelRatio,1400/(size*1.5));
     canvas.width=canvas.height=Math.round(size*1.5*ratio);
@@ -108,7 +113,10 @@
     const offset = Math.round(sin(Math.floor(t*27)*3.54)*kick*11);
     screen.style.textShadow = kick ? offset+'px 0 #ff460895, '+(-offset)+'px 2px #ffc26190':'';
     screen.style.opacity = 1-smooth((t-open+.14)/.14);
-    renderCloud?.(t);
+    if (t-lastCloud>=1/32) {
+      renderCloud?.(t);
+      lastCloud=t;
+    }
   }
 
   function tick(now) {
@@ -146,7 +154,7 @@
     }
     timeout=setTimeout(()=>dialog.close(),4400);
     resize();
-    if (ctx && typeof flowMesh!=='undefined') renderCloud ||= pointCloud(flowMesh);
+    if (ctx && typeof initials!=='undefined') renderCloud ||= pointCloud(initials);
     origin=performance.now();
     tick(origin);
   }

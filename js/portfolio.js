@@ -96,13 +96,16 @@ const motion = (() => {
   const paint = (scene, dt) => {
     scene.elapsed += dt;
     try {
-      scene.fn(scene.elapsed, dt, active);
+      scene.idle = scene.fn(scene.elapsed, dt, active) === false;
     } catch (error) {
       scenes.delete(scene.el);
       console.warn('Animation unavailable', error);
     }
   };
-  function request() {
+  // Returning false from a scene puts it to sleep until its next input.
+  function request(el) {
+    const scene = scenes.get(el);
+    if (scene) scene.idle = false;
     if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
@@ -115,9 +118,9 @@ const motion = (() => {
     const dt = active && last ? Math.min((now-last)/1000, .05) : 0;
     last = now;
     for (const scene of scenes.values()) {
-      if (!scene.visible) continue;
-      visible = true;
+      if (!scene.visible || scene.idle) continue;
       paint(scene, dt);
+      if (!scene.idle) visible = true;
     }
     if (visible && active) request();
     else last = 0;
@@ -135,6 +138,7 @@ const motion = (() => {
   };
   function sync() {
     root.classList.toggle('still', !active);
+    for (const scene of scenes.values()) scene.idle = false;
     document.dispatchEvent(new Event('motionchange'));
     button.title = active ? 'Pause motion' : 'Play motion';
     button.setAttribute('aria-label', button.title);
@@ -181,16 +185,8 @@ function pipeline() {
   const run = $('.run');
   const stages = $('.stages');
   const buttons = Array.from(tabs.children);
-  const plates = document.createElement('div');
-  plates.className = 'plates';
-  const layers = buttons.map((button, i) => {
-    const img = new Image(900, 900);
-    img.className = 'layer';
-    img.alt = '';
-    img.src = 'assets/img/layer'+i+'.webp';
-    plates.append(img);
-    return img;
-  });
+  const plates = $('.plates');
+  const layers = Array.from(plates.children);
   // Keep the visitor's choice independent of the page-wide motion setting.
   let index = 0, autoplay = true, elapsed = 0;
   function select(next) {
@@ -215,6 +211,7 @@ function pipeline() {
     autoplay = on;
     elapsed = 0;
     syncFlow();
+    motion.request(machine);
     if (on) select(0);
   }
   function choose(i) {
@@ -234,36 +231,49 @@ function pipeline() {
   syncFlow();
   select(0);
   tabs.hidden = false;
-  Promise.all(layers.map(img=>img.decode())).then(()=>{
-    machine.append(plates);
-    machine.classList.add('exploded');
-    machine.dispatchEvent(new Event('assembled'));
-    run.hidden = false;
-    plates.addEventListener('click', e => {
-      const box = plates.getBoundingClientRect();
-      choose(clamp(Math.floor(((e.clientY-box.top)/box.height-.16)*4.3),0,2));
-    });
-    let x = 0, y = 0, pitch = 0, yaw = 0;
-    plates.addEventListener('pointermove', e => {
-      const box = plates.getBoundingClientRect();
-      x = (e.clientX-box.left)/box.width-.5;
-      y = (e.clientY-box.top)/box.height-.5;
-    });
-    plates.addEventListener('pointerleave',()=>{x = y = 0;});
-    motion.register(machine, (time,dt,moving) => {
-      if (!moving) {
-        plates.style.transform = '';
-        return;
-      }
-      pitch = ease(pitch,y,dt);
-      yaw = ease(yaw,x,dt);
-      plates.style.transform = 'perspective(900px) rotateX('+(-pitch*16)+'deg) rotateY('+(yaw*21)+'deg)';
-      if (autoplay && (elapsed+=dt)>=3) {
-        elapsed -= 3;
-        select((index+1)%buttons.length);
-      }
-    });
-  }).catch(()=>{}); // The composite image remains if a layer cannot be loaded.
+  // The actual layers double as the no-script illustration. Fetch the
+  // composite only as a fallback if one of those images fails.
+  function fallback() {
+    if (!plates.isConnected) return;
+    play(false);
+    run.hidden = true;
+    const image = new Image(1060,1060);
+    image.alt = plates.getAttribute('aria-label');
+    image.src = 'assets/img/platform.webp';
+    plates.replaceWith(image);
+  }
+  run.hidden = false;
+  layers.forEach(img=>{
+    img.addEventListener('error',fallback,{once:true});
+    if (img.complete && !img.naturalWidth) fallback();
+  });
+  plates.addEventListener('click', e => {
+    const box = plates.getBoundingClientRect();
+    choose(clamp(Math.floor(((e.clientY-box.top)/box.height-.16)*4.3),0,2));
+  });
+  let x = 0, y = 0, pitch = 0, yaw = 0;
+  plates.addEventListener('pointermove', e => {
+    const box = plates.getBoundingClientRect();
+    x = (e.clientX-box.left)/box.width-.5;
+    y = (e.clientY-box.top)/box.height-.5;
+    motion.request(machine);
+  });
+  plates.addEventListener('pointerleave',()=>{x = y = 0; motion.request(machine);});
+  motion.register(machine, (time,dt,moving) => {
+    if (!moving) {
+      plates.style.transform = '';
+      return;
+    }
+    const tilting = Math.abs(pitch-y)+Math.abs(yaw-x)>.001;
+    if (!tilting && !autoplay) return false;
+    pitch = ease(pitch,y,dt);
+    yaw = ease(yaw,x,dt);
+    if (tilting) plates.style.transform = 'perspective(900px) rotateX('+(-pitch*16)+'deg) rotateY('+(yaw*21)+'deg)';
+    if (autoplay && (elapsed+=dt)>=3) {
+      elapsed -= 3;
+      select((index+1)%buttons.length);
+    }
+  });
 }
 
 navigation();
