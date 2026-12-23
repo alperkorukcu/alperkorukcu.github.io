@@ -225,7 +225,7 @@
       if(!motion.active || event.pointerType==='touch')return;
       const rect=card.getBoundingClientRect();
       const x=(event.clientX-rect.left)/rect.width,y=(event.clientY-rect.top)/rect.height;
-      card.style.transform='perspective(720px) rotateX('+(y-.5)*-21+'deg) rotateY('+(x-.5)*17+'deg)';
+      card.style.transform='perspective(1300px) rotateX('+(y-.5)*-8+'deg) rotateY('+(x-.5)*5+'deg)';
       card.style.setProperty('--highlight',100*x+'% '+100*y+'%');
     });
     card.addEventListener('pointerleave',()=>card.style.transform='');
@@ -406,41 +406,105 @@
     observer.observe(button);
   }
 
-  // Optional second view of the same tools. Keep the list in the reading
-  // order and use its natural height for the orbit, even after a resize.
-  function toolOrbit() {
-    const list=$('.tools');
-    const stage=document.createElement('div');
-    stage.className='tools-panel';
-    list.replaceWith(stage);
-    stage.append(list);
-    const button=document.createElement('button');
-    button.className='spin-stack button outline';
-    button.setAttribute('aria-expanded','false');
-    button.setAttribute('aria-controls','orbit-panel');
-    button.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="11.5" transform="rotate(58 12 12)"/></svg><span>Spin the stack</span>';
-    $('#certs').append(button);
-    let angle=0,vel=0,drag=null,tilt=0,aim=0;
-    const orbit=document.createElement('canvas');
-    orbit.id='orbit-panel';
-    orbit.hidden=true;
-    orbit.tabIndex=0;
-    orbit.setAttribute('aria-label','Tool constellation. Drag or use left and right arrow keys to spin.');
-    stage.append(orbit);
-    button.addEventListener('click',()=>{
-      orbit.hidden=!orbit.hidden;
-      stage.classList.toggle('show-orbit',!orbit.hidden);
-      button.setAttribute('aria-expanded',!orbit.hidden);
-      button.lastElementChild.textContent=orbit.hidden?'Spin the stack':'Show list';
-      vel=2;
-      if(!orbit.hidden) {
-        orbit.focus({preventScroll:true});
-        if(innerWidth<901) stage.scrollIntoView({block:'center'});
+  // Each miniature has a still and a 6 x 6 turntable. Fetch the turntable only
+  // on interest, so a first visit doesn't pay for a rotation the user may skip.
+  function miniatures() {
+    for(const view of all('.model-view')) {
+      const button=view.querySelector('button');
+      const file='assets/img/'+view.dataset.model+'-spin.webp';
+      let asset, last=-1, step=0;
+      const load=()=>{
+        if(asset || !motion.active) return;
+        const image=new Image();
+        image.src=file;
+        asset=image.decode().then(()=>{
+          view.style.setProperty('--frames','url("'+file+'")');
+          return true;
+        }).catch(()=>{ button.hidden=true;return false; });
+      };
+      button.hidden=false;
+      button.addEventListener('pointerenter',load);
+      button.addEventListener('focus',load);
+      button.addEventListener('click',async()=>{
+        load();
+        if (await asset && motion.active) {
+          step=0;
+          view.classList.add('turning');
+          motion.request();
+        }
+      });
+      motion.register(view,(_,dt,moving)=>{
+        if (!view.classList.contains('turning')) return;
+        if(!moving || (step+=dt/1.53)>=1) {
+          view.classList.remove('turning');
+          last=-1;
+          return;
+        }
+        const frame=Math.round(36*step*step*(3-2*step))%36;
+        if(frame===last) return;
+        last=frame;
+        view.style.backgroundPosition=frame%6*20+'% '+Math.floor(frame/6)*20+'%';
+      });
+    }
+    for (const link of all('.covers a')) {
+      const art=link.querySelector('.art');
+      const preview=new Image();
+      preview.alt='';
+      preview.className='preview';
+      function start() {
+        if(!motion.active || navigator.connection?.saveData) return;
+        if(!preview.src) preview.src=art.querySelector('img').src.replace('.webp','-live.webp');
+        art.append(preview);
       }
-      motion.request();
+      link.addEventListener('pointerenter',e=>{ if (e.pointerType!=='touch') start(); });
+      link.addEventListener('focus',start);
+      link.addEventListener('pointerleave',()=>preview.remove());
+      link.addEventListener('blur',()=>preview.remove());
+      document.addEventListener('motionchange',()=>preview.remove());
+      link.addEventListener('pointermove',e=>{
+        if(!motion.active || e.pointerType==='touch')return;
+        const r=art.getBoundingClientRect();
+        art.style.setProperty('--dx',(clamp((e.clientX-r.left)/r.width)-.5)*7+'%');
+        art.style.setProperty('--dy',(clamp((e.clientY-r.top)/r.height)-.5)*7+'%');
+      },{passive:true});
+    }
+  }
+
+  // The text list is complete on its own. The instrument beside it shows
+  // one group at a time and shares the page's pause and visibility clock.
+  function toolOrbit() {
+    const stage=$('.observatory');
+    const orbit=$('#orbit-panel');
+    if (!orbit.getContext('2d')) return;
+    const groups=[
+      ['Kafka','Spark','GoldenGate','Pub/Sub'],
+      ['BigQuery','HBase','Hive','Impala','Hadoop','PostgreSQL','Oracle','Superset'],
+      ['Python','SQL','Java','C#','Shell'],
+      ['Airflow','Docker','Linux','Git','CI/CD','PyTest','Lineage','Monitoring'],
+      ['Claude Code','Codex']
+    ];
+    const controls=all('.tools dt').map((term,i)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=term.textContent;
+      button.setAttribute('aria-controls',orbit.id);
+      button.addEventListener('click',()=>select(i));
+      term.replaceChildren(button);
+      return button;
     });
+    let group=0, angle=.58, tilt=0, aim=0, vel=0, drag, last=0, burst=0;
+    stage.hidden=false;
+    function select(i) {
+      group=(i+groups.length)%groups.length;
+      controls.forEach((b,j)=>b.setAttribute('aria-pressed',j===group));
+      $('.orbit-name').textContent=controls[group].textContent;
+      burst=1;
+      vel=2.1;
+      motion.request();
+    }
+    select(0);
+    all('.observatory button').forEach((b,i)=>b.addEventListener('click',()=>select(group+(i?1:-1))));
     orbit.addEventListener('keydown',e=>{
-      if(e.key==='Escape') { button.click(); button.focus(); return; }
       if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
       e.preventDefault();
       angle+=e.key==='ArrowRight'?.36:-.36;
@@ -464,60 +528,87 @@
     });
     orbit.addEventListener('lostpointercapture',()=>{drag=null;});
     orbit.addEventListener('pointerleave',()=>{aim=0;});
-    const rows=[
-      ['BigQuery','Hive','HBase','Oracle'],
-      ['Python','SQL','C#','Java','Linux','PyTest'],
-      ['Kafka','Spark','Airflow','GoldenGate','Hadoop','Pub/Sub'],
-      ['Git','Docker','Impala','Superset','PostgreSQL'],
-      ['Codex','Claude Code','CI/CD']
-    ];
-    let last=0;
+    const stars=Array.from({length:280},(_,i)=>[random(i*3),random(i+43),random(i+120)]);
     canvasView(orbit,(ctx,w,h,time,moving)=>{
       if(!w||!h) return;
       const dt=moving?clamp(time-last,0,.06):0;
       last=time;
       tilt=ease(tilt,aim,dt);
-      if(!drag) { angle+=dt*(.31+vel);vel*=exp(-dt*2); }
-      const rx=w*.38, ry=Math.min(h*.45,rx*1.25);
-      const positions=[];
-      const project=(lat,lon)=>{
-        const depth=cos(lat)*cos(lon);
-        return {x:w*.5+rx*sin(lon)*cos(lat), y:h*.5+ry*(sin(lat)+depth*(.18+tilt*.62)), depth};
-      };
-      ctx.lineWidth=.8;
-      function wire(f,color) {
-        ctx.beginPath();
-        for(let i=0;i<=100;i++){
-          const point=f(i/100);
-          ctx.lineTo(point.x,point.y);
-        }
-        ctx.strokeStyle=color;
-        ctx.stroke();
-      }
-      for(let j=0;j<12;j++)wire(u=>project((u-.5)*PI,angle+j*tau/12),'#43465065');
-      rows.forEach((row,i)=>{
-        const lat=(i-2)*.53;
-        wire(u=>project(lat,u*tau),i===2?'#ff6023ba':'#85879766');
-        row.forEach((tool,j)=>{
-          const point=project(lat,angle+j*tau/row.length+i*.97);
-          positions.push({...point,tool,i});
-        });
-      });
-      const used=[];
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      for(const {x,y,depth,tool,i} of positions.sort((a,b)=>b.depth-a.depth)) {
-        const size=clamp(w/29,14,24)*(.93+depth*.28);
-        ctx.font='600 '+size+'px Instrument, sans-serif';
-        const half=ctx.measureText(tool).width/2+7;
-        if(used.some(r=>abs(r.x-x)<r.half+half && abs(r.y-y)<size*1.65)) continue;
-        used.push({x,y,half});
-        ctx.globalAlpha=clamp(.65+depth*.59,.28,1);
-        ctx.fillStyle='#090a0d';
-        ctx.fillRect(x-half,y-size*.72,half*2,size*1.44);
-        ctx.fillStyle=i===2?'#ff7737':'#f6f5f2';
-        ctx.fillText(tool,x,y);
+      if(!drag) { angle+=dt*(.24+vel);vel*=exp(-dt*2); }
+      burst=moving?burst*exp(-dt*3.4):0;
+      const radius=w*(.20+.02*burst), spin=angle*1.6;
+      ctx.save();
+      ctx.translate(w/2,h/2);
+      for(const [x,y,a] of stars) {
+        ctx.fillStyle=a>.82?'#ffa667':'#ff611e';
+        ctx.globalAlpha=.35+.26*sin(a*22+time*1.55);
+        ctx.fillRect((x-.5)*w,(y-.5)*h,a*1.6,a*1.6);
       }
       ctx.globalAlpha=1;
+      // A rotating sphere sampled in latitude bands. Radial pulses travel
+      // between the poles, leaving the edge brighter than the centre.
+      const ax=.39+tilt*.8, sx=sin(ax), cx=cos(ax);
+      const palette=['#ff480d','#ff7123','#ffad60','#ffe2ad'];
+      ctx.globalCompositeOperation='lighter';
+      ctx.rotate(-.43);
+      for(let j=0;j<=46;j++) {
+        const lat=PI*(j/46-.5);
+        const ring=cos(lat);
+        const n=Math.max(2,Math.round(ring*105));
+        const wave=sin(lat*9+time*2.7+group*.5);
+        for(let i=0;i<n;i++) {
+          const lon=tau*i/n+spin+.14*wave;
+          const z=cos(lon)*ring, x=sin(lon)*ring, y=sin(lat);
+          const depth=y*sx+z*cx;
+          const lift=sin(lon*5+lat*3+time)*.021+wave*.039+1;
+          const shade=clamp(.65-.43*depth+.22*wave);
+          const size=(1.3+shade*1.65)*Math.max(.67,w/550);
+          ctx.fillStyle=palette[Math.floor(shade*3.3)];
+          ctx.globalAlpha=depth<0?.18:clamp(.72+.5*shade);
+          ctx.fillRect(radius*x*lift,radius*(y*cx-z*sx)*lift,size,size);
+        }
+      }
+      ctx.rotate(.43);
+      ctx.globalCompositeOperation='source-over';
+      ctx.globalAlpha=1;
+      // Sweeping traces around the globe, with one moving pulse per track.
+      for(let i=0;i<6;i++) {
+        ctx.save();
+        ctx.rotate(-.6+i*.29+sin(spin+i)*.15);
+        const rx=w*(.37+i*.016),ry=h*(.12+i*.031+tilt*.07);
+        ctx.beginPath();
+        ctx.ellipse(0,0,rx,ry,0,0,tau);
+        ctx.strokeStyle=i===1||i===4?'#ff711f86':'#ffa3773a';
+        ctx.lineWidth=.85;
+        ctx.stroke();
+        const a=i*4+angle*(i%2?2:-2)+time*.3;
+        for(let j=0;j<20;j++){
+          ctx.fillStyle=j?'#ff7b32':'#ffe6c0';
+          ctx.globalAlpha=(1-j/20)**2;
+          const s=j===0?3.5:2;
+          ctx.fillRect(rx*cos(a-j*.014),ry*sin(a-j*.014),s,s);
+        }
+        ctx.restore();
+      }
+      ctx.setLineDash([1,6]);
+      ctx.strokeStyle='#ffae725b';
+      ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.ellipse(0,0,w*.38,h*.405,0,0,tau);ctx.stroke();ctx.setLineDash([]);
+      const row=groups[group];
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      const size=clamp(w/29,12,20);
+      ctx.font='560 '+size+'px Instrument, sans-serif';
+      row.forEach((tool,j)=>{
+        const a=angle+j*tau/row.length;
+        const d=ctx.measureText(tool).width/2+size*(w<320?.55:.9);
+        const x=clamp(cos(a)*w*.38,-w/2+d+2,w/2-d-2);
+        const y=sin(a)*h*.405;
+        ctx.beginPath();ctx.roundRect(x-d,y-size*1.06,2*d,size*2.12,8);
+        ctx.fillStyle='#111216f7';ctx.fill();
+        ctx.strokeStyle='#6b4535';ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle='#fff5ee';ctx.fillText(tool,x,y+.5);
+      });
+      ctx.restore();
     });
   }
 
@@ -538,5 +629,6 @@
   portrait();
   universe();
   consolidation();
+  miniatures();
   toolOrbit();
 })();

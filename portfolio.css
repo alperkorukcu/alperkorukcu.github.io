@@ -173,10 +173,10 @@ details[open] .plus { transform: rotate(45deg) }
 :is(summary, .text-link, .links a, footer a, .email a):hover { color: var(--rust) }
 
 /* Vodafone */
-.feature, .skills, .about, .book, .contact { display: grid; align-items: center; grid-template-columns: 1fr 1fr; gap: 7% }
+.feature, .about, .book, .contact { display: grid; align-items: center; grid-template-columns: 1fr 1fr; gap: 7% }
 .feature h2 { max-width: 9em }
 .results { margin-top: 34px }
-.results div, .facts div, .tools div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line) }
+.results div, .facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line) }
 .results dt { font-size: 17px; color: var(--copy) }
 .results dd { font-weight: 600; letter-spacing: -.02em; white-space: nowrap; font-size: 20px }
 .platform { background: #15161b; border-radius: 24px; padding: clamp(20px,2.4vw,36px) }
@@ -194,35 +194,10 @@ details[open] .plus { transform: rotate(45deg) }
 .tabs:not([hidden]) + .stages p { grid-area: 1/1; transition: opacity .32s }
 .stages p[aria-hidden=true] { visibility: hidden; opacity: 0 }
 
-/* Employment and skills */
-.jobs article { display: grid; grid-template-columns: 21% 33% 1fr; gap: 2%; padding: 34px 0; border-top: 1px solid var(--line) }
-.jobs article:last-child { padding-bottom: 0 }
-.jobs .when { display: grid; gap: 8px; align-content: start; padding-top: 5px }
-.when .mono { color: var(--copy) }
-.when strong { font-weight: 550; font-size: 16px }
-.company { margin-top: 10px; font-size: 17px }
-.company span { color: #999aa5 }
-.jobs details { margin-top: 10px }
-.jobs details p { margin: 10px 0 }
-.skills { grid-template-columns: 38% 1fr; align-items: start; gap: 8% }
-#certs { margin-top: 36px }
-.credential { display: flex; gap: 16px; align-items: center; padding: 25px; background: #15161b; border-radius: 16px; font-size: 15px; line-height: 1.35 }
-.credential:hover { background: #22232a }
-.credential strong { font-size: 20px; font-weight: 600; letter-spacing: -.03em; display: block }
-.credential small { display: block; color: var(--copy); margin-top: 5px }
-.credential .arrow { margin-left: auto }
-.cloud { width: 36px; height: 36px; color: var(--rust); stroke-width: 1.5 }
-#certs details { margin-top: 10px }
-.tools div { display: grid; grid-template-columns: 32% 1fr; padding-block: 20px }
-.tools dt { font-weight: 600; letter-spacing: -.02em }
-.tools dd { color: var(--copy); letter-spacing: -.015em }
-.tools div:first-child { border-top: none; padding-top: 5px }
-.tools div:last-child { padding-bottom: 0 }
 .links { list-style: none; padding: 0 }
 .links li { border-top: 1px solid var(--line) }
 .links a { display: flex; align-items: center; gap: 20px }
 .links .arrow { margin-left: auto }
-#certs .links li { font-size: 15px; padding-block: 12px }
 
 /* Writing and profile */
 .writing .links a { font-size: clamp(21px,2vw,34px); font-weight: 510; letter-spacing: -.035em; line-height: 1.25; padding: 25px 0 }
@@ -302,10 +277,6 @@ footer .icon { width: 14px; height: 14px }
   .model { height: min(100%, 43.2vw); width: auto; top: 0 }
   .stage { min-height: 38vw }
   .feature, .about, .contact { gap: 5% }
-  .jobs article { grid-template-columns: 20% 31% 1fr }
-  .skills { gap: 6%; grid-template-columns: 40% 1fr }
-  .credential { padding: 18px; gap: 12px }
-  .tools div { grid-template-columns: 30% 1fr; gap: 15px }
 }
 @media (max-width: 900px) {
   .bar .dark { min-height: 42px; font-size: 14px; padding: 0 15px; gap: 8px }
@@ -322,7 +293,7 @@ footer .icon { width: 14px; height: 14px }
   figcaption { padding: 0 }
   figcaption.mono { font-size: 11px }
   .stats dt { font-size: 14px }
-  .feature, .skills, .about, .contact { gap: 36px; grid-template-columns: 1fr }
+  .feature, .about, .contact { gap: 36px; grid-template-columns: 1fr }
   .feature h2 { max-width: none }
   .results { margin: 26px 0 0 }
   .results div:last-child { padding-bottom: 0 }
@@ -330,13 +301,6 @@ footer .icon { width: 14px; height: 14px }
   .machine img { width: 100%; margin-top: 22px }
   .tabs button { font-size: 15px }
   .tabs span { display: none }
-  .jobs article { grid-template-columns: 31% 1fr; gap: 15px 20px }
-  .jobs article>div:last-child { grid-column: 2 }
-  .company { margin-top: 6px }
-  .skills { align-items: start; grid-template-columns: 1fr 1.4fr }
-  .cloud { display: none }
-  .tools div { display: block; padding-block: 12px }
-  .tools dd { font-size: 16px; margin-top: 4px }
   .portrait { float: right; max-width: 36%; margin: 0 0 18px 34px }
   .portrait img { border-radius: 16px }
   .about { display: flow-root }
@@ -392,15 +356,6 @@ footer .icon { width: 14px; height: 14px }
   .machine img { width: min(90%,310px) }
   .tabs { margin-top: 4px }
   .stages p { font-size: 15px }
-  .jobs article { display: flex; flex-direction: column; gap: 12px; padding-block: 28px }
-  .jobs .when { display: flex; justify-content: space-between; align-items: center; padding: 0; color: var(--copy) }
-  .when strong { font-size: 14px }
-  .company { font-size: 16px }
-  .skills { gap: 22px }
-  .tools { grid-row: 2 }
-  #certs { margin-top: 24px }
-  .credential strong { font-size: 18px }
-  .cloud { display: block; width: 27px }
   .writing .links a { display: grid; grid-template-columns: 1fr 24px; gap: 9px; padding: 19px 0 }
   .writing .links .mono { grid-column: 1/-1; font-size: 11px }
   .portrait { float:none; width:100%; max-width:440px; margin: 0 auto 30px }
@@ -424,7 +379,6 @@ footer .icon { width: 14px; height: 14px }
   .status { gap: 8px }
   .status span + span { padding-left: 8px }
   .status span { gap: 5px }
-  .cloud { display: none }
   .email a { font-size: 6.5vw }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -477,11 +431,10 @@ main { overflow-x: clip }
 .layer:nth-child(2){ z-index:2 }
 .layer:nth-child(3){ z-index:1 }
 .plates .layer.selected { transform:translateY(0) scale(1.06); filter:brightness(1.18) drop-shadow(0 6px 12px #fa510458) }
-.plates::before,.plates::after { content:''; width:2px; background:linear-gradient(transparent,#ff6022 16%,#ffb16d 28%,transparent 34%) 0 0/100% 52%; position:absolute; top:25%; bottom:21%; left:16%; box-shadow:0 0 12px #ff450035; animation:transfer 2s linear infinite }
+.plates::before,.plates::after { content:''; width:2px; background:linear-gradient(transparent,#ff6022 16%,#ffb16d 28%,transparent 34%) 0 0/100% 52%; position:absolute; top:25%; bottom:21%; left:16%; box-shadow:0 0 12px #ff450035; animation:transfer .55s linear infinite paused }
 .plates::after { left:84% }
 @keyframes transfer { to {background-position:0 108.33%} }
-.running .plates::before,.running .plates::after { animation-duration:.55s }
-.year { color:var(--copy); font-size:clamp(12px,1.2vw,18px) }
+.running .plates::before,.running .plates::after { animation-play-state:running }
 @media (max-width: 900px) {
   .utilities { gap:8px }
   .plates { width:100% }
@@ -516,17 +469,12 @@ h1 { perspective:800px }
 .rail::before,.rail::after { content:''; position:absolute; background:var(--orange) }
 .rail::before { width:100%; top:0; height:var(--extent) }
 .rail::after { top:var(--extent); width:9px; height:9px; border-radius:50%; transform:translate(-45%,-50%); box-shadow:0 0 16px 3px #ff5b1370 }
-.jobs { position:relative; padding-left:clamp(20px,2.2vw,40px) }
-.jobs article { transition:background .3s }
-.jobs article:hover h3, .results div:hover dd, .tools div:hover dt { color:var(--orange) }
 .ticker:empty { display:none }
 .ticker { overflow:hidden; display:flex; padding:24px 0; border-block:1px solid var(--line); transform:rotate(-2.5deg) scale(1.05); color:#ddd; background:#0e0f12 }
 .ticker div { display:flex; flex:none; transform:translateX(var(--distance,0px)); white-space:nowrap; align-items:center; font-size:clamp(42px,5.7vw,100px); font-weight:640; letter-spacing:-.06em; line-height:1.04 }
 .ticker span { display:flex; align-items:center; gap:.46em; margin-right:.46em }
 .ticker span::after { content:''; width:.4em; height:.4em; background:repeating-linear-gradient(90deg, var(--orange) 0 21%, transparent 21% 39%); transform:skew(-16deg) }
 .ticker span:nth-child(even) { color:transparent; -webkit-text-stroke:1px #a5a5a8 }
-.credential { position:relative; transition:transform .28s, background .3s; border:1px solid var(--line) }
-.credential::before { position:absolute; inset:0; content:''; background:radial-gradient(circle at var(--highlight,90% 15%),#fa570e2b,transparent 58%); pointer-events:none; border-radius:inherit }
 .writing .links a { position:relative; z-index:0; transition:padding .37s, color .25s }
 .writing .links a::after { content:''; background:var(--orange); position:absolute; inset:0; z-index:-1; transform:scaleY(0); transform-origin:bottom; transition:transform .35s cubic-bezier(.15,.83,.26,1) }
 .writing .links a:is(:hover,:focus-visible)::after { transform:scaleY(1) }
@@ -579,20 +527,6 @@ h1 { perspective:800px }
   #beyond { background:radial-gradient(ellipse at 30% 79%,#5d200b84,transparent 52%),#100e17 }
 }
 .still .button,.still .brand,.still nav a { translate:0 0!important }
-
-/* Optional kinetic stack view */
-.spin-stack { display:flex; margin-top:22px; font-size:15px; min-height:46px; gap:10px; padding-inline:19px }
-.spin-stack .icon { width:21px; height:21px; stroke-width:1.55; color:var(--orange) }
-.spin-stack:hover .icon { transform:rotate(145deg) }
-.tools-panel { position:relative }
-.tools-panel .tools { transition:opacity .32s,transform .52s cubic-bezier(.15,.83,.26,1) }
-.show-orbit .tools { opacity:0; transform:scale(.75); pointer-events:none; user-select:none }
-#orbit-panel { position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:pan-y; background:radial-gradient(closest-side,#ff4a0017,transparent) }
-#orbit-panel:active { cursor:grabbing }
-@media (max-width:760px) {
-  .tools-panel { grid-row:2 }
-  .spin-stack { margin-top:12px }
-}
 
 /* Terminal intro */
 #replay {
@@ -739,4 +673,186 @@ html:has(#boot[open]) { overflow:hidden }
   .phases { margin-top:1.15vh }
   .track { height:5px }
   .boot-head button { height:32px }
+}
+/* Career timeline and interactive Blender miniatures */
+.year { display:flex; align-items:center; gap:15px; color:var(--copy); font-size:clamp(12px,1vw,16px) }
+.year i {
+  width:clamp(70px,12vw,190px); height:19px;
+  background:repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 12.5%),
+             repeating-linear-gradient(90deg, #717179 0 1px, transparent 1px 3.125%) center/100% 42% no-repeat;
+  border-right:2px solid var(--orange);
+}
+.jobs { position:relative; padding-left:clamp(18px,2.2vw,40px) }
+.jobs article {
+  display:grid; grid-template-columns:16% 35% 1fr; column-gap:3.3%;
+  padding:clamp(22px,1.9vw,34px) 0; align-items:center; border-top:1px solid var(--line);
+}
+.jobs article:last-of-type { border-bottom:1px solid var(--line) }
+.jobs article:has(details[open]) { align-items:start }
+.jobs article:has(details[open]) .position { padding-top:1em }
+.model-view {
+  position:relative; isolation:isolate; justify-self:center;
+  width:100%; max-width:168px; background:radial-gradient(closest-side,#ff581730,transparent);
+}
+.model-view::before {
+  content:""; position:absolute; z-index:-1; inset:-12%;
+  background:radial-gradient(circle,#fa914d56 .8px,transparent 1px) center / 14px 14px;
+  mask-image:radial-gradient(closest-side,black 52%,transparent);
+}
+.model-view img { width:100%; height:auto; transition:scale .4s }
+.model-view button {
+  position:absolute; inset:0; width:100%; display:flex; align-items:flex-end; justify-content:flex-end;
+  cursor:pointer; padding:2%; -webkit-tap-highlight-color:transparent;
+}
+.model-view .icon { width:17px; height:17px; color:var(--copy); transition:transform .65s,color .3s }
+.model-view button:is(:hover,:focus-visible) .icon { color:var(--rust); transform:rotate(315deg) }
+.model-view.turning img { opacity:0 }
+.model-view.turning { background-size:600% 600%; background-image:var(--frames) }
+.still .model-view button { display:none }
+.tenure { display:flex; flex-wrap:wrap; align-items:center; column-gap:14px; color:var(--copy); font-size:clamp(11px,.87vw,14px); margin-bottom:13px }
+.tenure span { color:var(--rust); display:inline-flex; align-items:center; gap:14px }
+.tenure span::after { content:''; width:14px; height:1px; background:#66676e }
+.position h3 { font-size:clamp(24px,2.1vw,35px); transition:color .3s }
+.section .company:not(.eyebrow) { margin-top:7px; color:var(--ink); font-size:clamp(16px,1.28vw,20px) }
+.company span { color:#999aa5 }
+.jobs article>div:last-child { font-size:clamp(16px,1.19vw,19px) }
+.jobs details { margin-top:5px }
+.jobs details p { margin:10px 0 }
+.jobs summary { color:var(--rust); font-size:15px }
+.jobs article:is(:hover,:focus-within) h3, .results div:hover dd { color:var(--rust) }
+
+/* Stack viewer and credentials */
+.stack-body { display:grid; grid-template-columns:46% minmax(0,1fr); gap:6%; align-items:center; margin-top:34px }
+.observatory[hidden]+.tools { grid-column:1/-1 }
+.observatory { position:relative; width:100%; max-width:600px; margin:auto }
+#orbit-panel {
+  display:block; width:100%; aspect-ratio:1.16; cursor:grab; touch-action:pan-y;
+  background:radial-gradient(closest-side,#f4500625,transparent 98%); border-radius:15px;
+}
+#orbit-panel:active { cursor:grabbing }
+.observatory figcaption { display:flex; justify-content:center; gap:15px; align-items:center; padding:6px 0 0 }
+.observatory button {
+  display:grid; place-items:center; border:1px solid #44454a; color:var(--ink); width:42px; height:42px; border-radius:50%;
+}
+.observatory button:hover { color:var(--orange); border-color:currentColor }
+.orbit-name { min-width:15em; justify-content:center; font-size:12px; color:var(--ink) }
+.orbit-hint { justify-content:center; margin-top:3px; font-size:11px; text-transform:none; letter-spacing:0; color:var(--copy) }
+.tools { counter-reset:groups }
+.tools div {
+  padding:16px 3% 16px 54px; position:relative; border-top:1px solid var(--line);
+  counter-increment:groups; transition:background .3s;
+}
+.tools div:last-child { border-bottom:1px solid var(--line) }
+.tools div::before {
+  content:counter(groups,decimal-leading-zero); font:500 13px/1.5 var(--mono);
+  position:absolute; left:15px; top:20px; color:#a3a4ae;
+}
+.tools dt { font-weight:600; font-size:clamp(20px,1.6vw,26px); letter-spacing:-.03em; line-height:1.25 }
+.tools button { letter-spacing:inherit; text-align:left }
+.tools button::after { content:""; position:absolute; inset:0 }
+.tools div:has([aria-pressed=true]) {
+  box-shadow:inset 3px 0 var(--orange); background:linear-gradient(90deg,#ff611e1c,transparent);
+}
+.tools div:has([aria-pressed=true])::before,
+.tools button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--rust) }
+.tools dd { margin-top:6px; color:var(--copy); letter-spacing:-.012em; font-size:clamp(15px,1.16vw,18px) }
+#certs { margin-top:clamp(28px,3vw,54px) }
+.credential {
+  padding:21px 28px; display:flex; gap:20px; align-items:center; position:relative;
+  border-radius:16px; background:#15161b; border:1px solid var(--line);
+  transition:transform .3s,background .3s; color:#cccdd3; font-size:15px;
+}
+.credential:hover { background:#202127 }
+.credential::before { position:absolute; inset:0; content:''; background:radial-gradient(circle at var(--highlight,90% 15%),#fa570e2b,transparent 58%); pointer-events:none; border-radius:inherit }
+.credential .badge { width:54px; flex:none }
+.credential strong { display:block; color:var(--ink); font-size:clamp(20px,1.6vw,26px); font-weight:600; letter-spacing:-.03em; line-height:1.3 }
+.credential small { margin-left:auto; font-size:14px }
+.verify { border-left:1px solid #626367; padding-left:20px; font-size:16px; font-weight:550; color:var(--ink) }
+.credential .arrow { color:var(--rust); transition:transform .25s }
+.credential:hover .arrow { transform:translate(3px,-3px) }
+#certs details { margin-top:12px }
+#certs .links li { font-size:15px; padding-block:12px }
+
+/* Illustrated essays */
+.covers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2vw,36px); list-style:none; padding:0; margin-bottom:36px }
+.covers a { display:block }
+.art {
+  position:relative; aspect-ratio:1.77; overflow:hidden; border-radius:17px;
+  background:radial-gradient(ellipse at 38% 25%,#3e2e2a,transparent 84%),#161619;
+}
+.art::after {
+  content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #ffffff18;
+  background:linear-gradient(115deg,transparent 32%,#ffdec133,transparent 65%) -140% 0 / 46% 100% no-repeat;
+}
+.covers a:is(:hover,:focus-visible) .art::after { background-position:235% 0; transition:background-position .96s }
+.art img {
+  width:100%; height:100%; object-fit:cover; position:absolute; inset:0;
+  transform:scale(1.015); transition:transform .7s cubic-bezier(.16,.76,.35,1);
+}
+.art .preview { animation:develop .32s ease both }
+@keyframes develop { from { opacity:0 } to { opacity:1 } }
+.covers a:is(:hover,:focus-visible) img { transform:translate(var(--dx,0),var(--dy,0)) scale(1.16) rotate(-3deg) }
+.post-meta { display:flex; align-items:center; gap:12px; color:var(--copy); margin:21px 0 12px }
+.post-meta span { color:var(--rust); display:flex; align-items:center; gap:12px }
+.post-meta span::after { content:''; width:4px; height:4px; border-radius:50%; background:#808088 }
+.post-meta .arrow { margin-left:auto; color:var(--ink); transition:transform .32s }
+.covers h3 { font-size:clamp(22px,1.98vw,34px); line-height:1.18; letter-spacing:-.035em; font-weight:560; text-wrap:balance; transition:color .25s }
+.covers a:is(:hover,:focus-visible) :is(.arrow,h3) { color:var(--rust) }
+.covers a:is(:hover,:focus-visible) .arrow { transform:translate(3px,-3px) }
+.still .covers a img { transform:none }
+.still .covers .art::after { background:none }
+@media (max-width:1070px) {
+  .jobs article { grid-template-columns:14% 34% 1fr }
+  .stack-body { gap:3%; grid-template-columns:45% minmax(0,1fr) }
+  .tools div { padding:14px 0 14px 43px }
+  .tools div::before { top:17px; left:11px }
+  .tenure { font-size:11px; column-gap:8px }
+  .tenure span { gap:8px }
+  .tenure span::after { width:10px }
+}
+@media (max-width:900px) {
+  .jobs article { grid-template-columns:23% 1fr; gap:11px 26px; padding:29px 0 }
+  .model-view { grid-row:1/3 }
+  .jobs article:has(details[open]) .position { padding-top:0 }
+  .jobs article>div:last-child { grid-column:2 }
+  .tenure { margin-bottom:7px }
+  .credential { padding:19px; gap:14px }
+  .credential small { font-size:13px }
+  .verify { font-size:15px; padding-left:15px }
+  .orbit-name { min-width:14em; font-size:11px }
+  .post-meta { font-size:11px; gap:8px }
+  .covers h3 { font-size:21px }
+}
+@media (max-width:760px) {
+  .year { gap:7px; font-size:11px }
+  .year i { width:38px; height:14px }
+  .jobs { padding-left:14px }
+  .jobs article { grid-template-columns:min(27%,130px) 1fr; gap:17px; padding:23px 0 }
+  .model-view { grid-row:auto }
+  .model-view .icon { width:13px; height:13px }
+  .model-view button { padding:0 }
+  .tenure { font-size:10px; letter-spacing:.025em; flex-direction:column; align-items:flex-start; row-gap:3px }
+  .tenure span::after { display:none }
+  .position h3 { font-size:clamp(20px,5.4vw,25px) }
+  .section .company:not(.eyebrow) { font-size:15px; line-height:1.36; margin-top:6px }
+  .jobs article>div:last-child { grid-column:1/-1 }
+  .stack-body { grid-template-columns:1fr; gap:22px; margin-top:18px }
+  #orbit-panel { aspect-ratio:1.2 }
+  .observatory { max-width:440px }
+  .tools div { padding-block:15px }
+  .credential { display:grid; grid-template-columns:auto 1fr auto; gap:4px 12px; padding:17px 14px; font-size:13px }
+  .credential .badge { width:40px; grid-row:1/3 }
+  .credential strong { font-size:17px }
+  .credential small { grid-column:2; margin-left:0; font-size:12px }
+  .credential .arrow { grid-column:3; grid-row:1/3; width:19px }
+  .credential .verify { display:none }
+  .covers { grid-template-columns:1fr; gap:34px; margin-bottom:26px }
+  .covers h3 { font-size:clamp(23px,5.7vw,32px); text-wrap:pretty }
+  .post-meta { margin:14px 0 6px }
+  .art { border-radius:14px }
+}
+@media (max-width:385px) {
+  .year { display:none }
+  .jobs article { gap:13px }
+  .credential .badge { width:30px }
 }

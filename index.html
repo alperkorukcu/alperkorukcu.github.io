@@ -27,12 +27,12 @@
 <link rel="preload" href="assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" imagesrcset="assets/img/loop-360.webp 360w, assets/img/loop-640.webp 640w, assets/img/loop-1024.webp 1024w, assets/img/loop.webp 1440w" imagesizes="(max-width: 520px) 73vw, (max-width: 760px) 380px, (max-width: 1100px) 43vw, (max-width: 1580px) 37vw, 600px">
 <link rel="preload" href="assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="portfolio.css?v=3">
+<link rel="stylesheet" href="portfolio.css?v=4">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Yunus Alper Körükcü", "jobTitle": "Senior Data Engineer", "url": "https://alperkorukcu.github.io/", "image": "https://alperkorukcu.github.io/assets/img/alper-portrait.jpg", "email": "mailto:alperkorukcu@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "Berlin", "addressCountry": "DE"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Karabük University"}, "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Google Cloud Certified Professional Data Engineer"}, "knowsAbout": ["Apache Kafka", "Spark Structured Streaming", "Apache Spark", "Oracle GoldenGate", "Apache Airflow", "BigQuery", "Apache Impala", "Apache Hive", "HBase", "PostgreSQL", "SQL", "Python", "Data modeling"], "sameAs": ["https://www.linkedin.com/in/yunus-alper-korukcu/", "https://alper-korukcu.medium.com/", "https://github.com/alperkorukcu"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "The Waking Worlds, Episode One", "author": [{"@type": "Person", "name": "Yunus Alper Körükcü", "url": "https://alperkorukcu.github.io/"}, {"@type": "Person", "name": "Fırat Keleş"}], "url": "https://thewakingworlds.com/", "genre": ["Science fiction", "Fantasy"], "inLanguage": "en", "image": "https://alperkorukcu.github.io/assets/img/ww-front.webp", "workExample": [{"@type": "Book", "bookFormat": "https://schema.org/EBook", "url": "https://www.amazon.de/dp/B0HLT3CZ99"}, {"@type": "Book", "bookFormat": "https://schema.org/Paperback", "url": "https://www.amazon.de/dp/B0HLSNVBLF"}, {"@type": "Book", "bookFormat": "https://schema.org/Hardcover", "url": "https://www.amazon.de/dp/B0HLVRRJGW"}]}</script>
-<script src="js/portfolio.js?v=3" defer></script>
+<script src="js/portfolio.js?v=4" defer></script>
 <script src="js/flow.js?v=3" defer></script>
-<script src="js/kinetic.js?v=3" defer></script>
+<script src="js/kinetic.js?v=4" defer></script>
 <script src="js/boot.js" defer></script>
 </head>
 <body id="top">
@@ -178,15 +178,20 @@
 <section class="wrap section" id="lineage" aria-labelledby="expT">
   <div class="head">
     <h2 id="expT">Experience</h2>
-    <span class="mono year" aria-hidden="true">2019 – 2026</span>
+    <span class="mono year" aria-hidden="true">2019 <i></i> 2026</span>
   </div>
   <div class="jobs">
     <div class="rail" aria-hidden="true"></div>
     <article>
-      <div class="when"><span class="mono">Jul 2022 – Aug 2026</span><strong>Telecom</strong></div>
-      <div><h3>Senior Big Data Engineer</h3><p class="company">Bentego <span>for</span> Vodafone</p></div>
+      <div class="model-view" data-model="telecom">
+        <img src="assets/img/telecom.webp" width="480" height="480" loading="lazy" alt="">
+        <button type="button" aria-label="Spin the telecom tower" title="Spin the telecom tower" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.8A8 8 0 1 1 4 14M4 3v6h6"/></svg></button>
+      </div>
+      <div class="position">
+        <div class="tenure mono"><span>Telecom</span>Jul 2022 – Aug 2026</div>
+        <h3>Senior Big Data Engineer</h3><p class="company">Bentego <span>for</span> Vodafone</p></div>
       <div>
-        <p>I led three engineers and mentored two of them to mid-level. I set the platform architecture, planned capacity and worked with stakeholders to agree on priorities each quarter.</p>
+        <p>I led a team of three engineers and mentored two into mid-level roles. I designed the platform, planned capacity and agreed on quarterly priorities with stakeholders.</p>
         <details><summary>Engineering decisions <svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
           <p>I rebuilt the Kafka layer to increase parallelism, profiled individual Spark stages and tuned executor sizes and YARN queues. I also built checks for data freshness, source-to-target mismatches and consumer lag.</p>
           <p>I introduced Claude Code to the team for debugging, tests and incident response. We reviewed every change before merging it.</p>
@@ -194,28 +199,59 @@
       </div>
     </article>
     <article>
-      <div class="when"><span class="mono">May 2021 – Jul 2022</span><strong>Banking</strong></div>
-      <div><h3>Big Data Engineer</h3><p class="company">Bentego <span>for</span> Garanti BBVA Teknoloji</p></div>
+      <div class="model-view" data-model="bank">
+        <img src="assets/img/bank.webp" width="480" height="480" loading="lazy" alt="">
+        <button type="button" aria-label="Spin the bank" title="Spin the bank" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.8A8 8 0 1 1 4 14M4 3v6h6"/></svg></button>
+      </div>
+      <div class="position">
+        <div class="tenure mono"><span>Banking</span>May 2021 – Jul 2022</div>
+        <h3>Big Data Engineer</h3><p class="company">Bentego <span>for</span> Garanti BBVA Teknoloji</p></div>
       <div>
-        <p>I built pipelines and dimensional models for credit risk and finance teams. I worked with analysts to validate the data, documented its lineage and took on-call shifts for production pipelines.</p>
+        <p>I built pipelines and dimensional models for credit risk and finance. I validated data with analysts, documented its lineage and handled production incidents on call.</p>
       </div>
     </article>
     <article>
-      <div class="when"><span class="mono">Nov 2019 – May 2021</span><strong>Energy</strong></div>
-      <div><h3>Software Developer</h3><p class="company">CK Enerji</p></div>
+      <div class="model-view" data-model="energy">
+        <img src="assets/img/energy.webp" width="480" height="480" loading="lazy" alt="">
+        <button type="button" aria-label="Spin the electricity pylon" title="Spin the electricity pylon" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.8A8 8 0 1 1 4 14M4 3v6h6"/></svg></button>
+      </div>
+      <div class="position">
+        <div class="tenure mono"><span>Energy</span>Nov 2019 – May 2021</div>
+        <h3>Software Developer</h3><p class="company">CK Enerji</p></div>
       <div>
-        <p>I built Kafka pipelines for billing and smart meter data from millions of endpoints. Missing, duplicate or late readings could affect someone’s bill, so I wrote the logic to handle each case.</p>
+        <p>I built Kafka pipelines for billing and smart meter data from millions of endpoints. I wrote the logic to handle missing, duplicate and late readings before they affected bills.</p>
       </div>
     </article>
   </div>
 </section>
 <div class="ticker" aria-hidden="true"></div>
 <section class="wrap section skills" id="schema" aria-labelledby="stackT">
-  <div>
-    <h2 id="stackT">Tech stack</h2>
+  <h2 id="stackT">Tech stack</h2>
+  <div class="stack-body">
+    <figure class="observatory" hidden>
+      <canvas id="orbit-panel" tabindex="0" aria-label="Tools in orbit. Drag or use left and right arrow keys to rotate."></canvas>
+      <figcaption class="mono">
+        <button type="button" aria-label="Previous tool group"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <div><span class="orbit-name" aria-live="polite"></span><span class="orbit-hint">↔ Drag to spin</span></div>
+        <button type="button" aria-label="Next tool group"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </figcaption>
+    </figure>
+  <dl class="tools">
+    <div><dt>Streaming</dt><dd>Apache Kafka, Spark Structured Streaming, Oracle GoldenGate CDC, Pub/Sub</dd></div>
+    <div><dt>Storage &amp; analytics</dt><dd>BigQuery, HBase, Hive, Impala, Hadoop, PostgreSQL, Oracle, Apache Superset</dd></div>
+    <div><dt>Languages</dt><dd>Python, SQL, Java, C# (.NET Core), shell scripting</dd></div>
+    <div><dt>Delivery &amp; quality</dt><dd>Airflow, Docker, Linux, Git, CI/CD, PyTest, data quality testing, lineage and monitoring</dd></div>
+    <div><dt>AI-assisted work</dt><dd>Claude Code and Codex for implementation, debugging, runbooks and tests</dd></div>
+  </dl>
+  </div>
     <div id="certs">
       <a class="credential" href="https://www.credly.com/badges/be36d3e6-5b3d-47f6-8c2d-30668b18fbe5/public_url" target="_blank" rel="noopener">
-        <svg class="icon cloud" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h10a4.5 4.5 0 0 0 1-8.9A7 7 0 0 0 5 9.8a4.5 4.5 0 0 0 2.5 8.7Z"/></svg><span>Google Cloud Certified<strong>Professional Data Engineer</strong><small>Valid through Dec 2027 · Verify on Credly</small></span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        <svg class="badge" viewBox="0 0 60 66" aria-hidden="true">
+          <path d="M30 2 57 17v32L30 64 3 49V17Z" fill="#ff611e" stroke="#ff9d67" stroke-width="2"/>
+          <path d="M30 8 52 21v24L30 58 8 45V21Z" fill="#18151a"/>
+          <path d="M16 33c0-4 3-7 7-7a9 9 0 0 1 17 2 6 6 0 0 1 0 12H23a7 7 0 0 1-7-7Z" stroke="#ff7b42" stroke-width="2" fill="none"/>
+          <path d="m25 32 4 4 7-8" stroke="white" fill="none" stroke-width="2.4"/>
+        </svg><span>Google Cloud Certified<strong>Professional Data Engineer</strong></span><small>Valid through Dec 2027</small><span class="verify">Verify on Credly</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
       </a>
       <details>
         <summary>More credentials <svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
@@ -228,27 +264,37 @@
         </ul>
       </details>
     </div>
-  </div>
-  <dl class="tools">
-    <div><dt>Streaming</dt><dd>Apache Kafka, Spark Structured Streaming, Oracle GoldenGate CDC, Pub/Sub</dd></div>
-    <div><dt>Storage &amp; analytics</dt><dd>BigQuery, HBase, Hive, Impala, Hadoop, PostgreSQL, Oracle, Apache Superset</dd></div>
-    <div><dt>Languages</dt><dd>Python, SQL, Java, C# (.NET Core), shell scripting</dd></div>
-    <div><dt>Delivery &amp; quality</dt><dd>Airflow, Docker, Linux, Git, CI/CD, PyTest, data quality testing, lineage and monitoring</dd></div>
-    <div><dt>AI-assisted work</dt><dd>Claude Code and Codex for implementation, debugging, runbooks and tests</dd></div>
-  </dl>
 </section>
 <section class="wrap section writing" id="writing" aria-labelledby="writeT">
   <div class="head">
     <h2 id="writeT">Writing</h2>
     <a class="text-link" href="https://alper-korukcu.medium.com/" target="_blank" rel="noopener">All on Medium <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
   </div>
-  <ul class="links">
-    <li><a href="https://alper-korukcu.medium.com/pyspark-patterns-that-make-production-pipelines-faster-b525d38fbf56" target="_blank" rel="noopener"><span class="mono">Apr 2026</span>PySpark Patterns That Make Production Pipelines Faster <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li>
-        <li><a href="https://alper-korukcu.medium.com/stop-writing-python-scripts-start-writing-data-pipelines-758dd7189e76" target="_blank" rel="noopener"><span class="mono">Apr 2026</span>Stop Writing Python Scripts, Start Writing Data Pipelines <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li>
-        <li><a href="https://alper-korukcu.medium.com/your-airflow-dags-are-just-expensive-cron-jobs-f2fcf43f3cea" target="_blank" rel="noopener"><span class="mono">Mar 2026</span>Your Airflow DAGs Are Just Expensive Cron Jobs <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li>
+  <ul class="covers">
+    <li>
+      <a href="https://alper-korukcu.medium.com/pyspark-patterns-that-make-production-pipelines-faster-b525d38fbf56" target="_blank" rel="noopener">
+        <div class="art"><img src="assets/img/spark.webp" width="960" height="578" loading="lazy" alt=""></div>
+        <div class="post-meta mono"><span>PySpark</span>Apr 2026<svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+        <h3>PySpark Patterns That Make Production Pipelines Faster</h3>
+      </a>
+    </li>
+    <li>
+      <a href="https://alper-korukcu.medium.com/stop-writing-python-scripts-start-writing-data-pipelines-758dd7189e76" target="_blank" rel="noopener">
+        <div class="art"><img src="assets/img/pipes.webp" width="960" height="578" loading="lazy" alt=""></div>
+        <div class="post-meta mono"><span>Python</span>Apr 2026<svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+        <h3>Stop Writing Python Scripts, Start Writing Data Pipelines</h3>
+      </a>
+    </li>
+    <li>
+      <a href="https://alper-korukcu.medium.com/your-airflow-dags-are-just-expensive-cron-jobs-f2fcf43f3cea" target="_blank" rel="noopener">
+        <div class="art"><img src="assets/img/turbine.webp" width="960" height="578" loading="lazy" alt=""></div>
+        <div class="post-meta mono"><span>Airflow</span>Mar 2026<svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+        <h3>Your Airflow DAGs Are Just Expensive Cron Jobs</h3>
+      </a>
+    </li>
   </ul>
   <details>
-    <summary>More articles <svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+    <summary>7 more articles <svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
     <ul class="links">
         <li><a href="https://alper-korukcu.medium.com/building-a-data-platform-from-scratch-what-i-wish-someone-had-told-me-9406adc9c0bd" target="_blank" rel="noopener"><span class="mono">Mar 2026</span>Building a Data Platform from Scratch: What I Wish Someone Had Told Me <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li>
         <li><a href="https://alper-korukcu.medium.com/kafka-vs-flink-vs-spark-streaming-what-nobody-tells-you-before-you-pick-one-aa83c26a287a" target="_blank" rel="noopener"><span class="mono">Mar 2026</span>Kafka vs Flink vs Spark Streaming: What Nobody Tells You Before You Pick One <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li>

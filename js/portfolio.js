@@ -135,6 +135,7 @@ const motion = (() => {
   };
   function sync() {
     root.classList.toggle('still', !active);
+    document.dispatchEvent(new Event('motionchange'));
     button.title = active ? 'Pause motion' : 'Play motion';
     button.setAttribute('aria-label', button.title);
     if (!active) {
@@ -178,6 +179,7 @@ function pipeline() {
   const tabs = $('.tabs');
   const machine = $('.machine');
   const run = $('.run');
+  const stages = $('.stages');
   const buttons = Array.from(tabs.children);
   const plates = document.createElement('div');
   plates.className = 'plates';
@@ -189,7 +191,8 @@ function pipeline() {
     plates.append(img);
     return img;
   });
-  let index = 0, autoplay = false, elapsed = 0;
+  // Keep the visitor's choice independent of the page-wide motion setting.
+  let index = 0, autoplay = true, elapsed = 0;
   function select(next) {
     index = next;
     buttons.forEach((button, i) => {
@@ -201,12 +204,17 @@ function pipeline() {
       if (i === index) animate(panel,[{opacity:.4, transform:'translateY(12px)'},{}]);
     });
   }
-  function play(on) {
-    autoplay = on;
-    elapsed = 0;
+  function syncFlow() {
+    const on = autoplay && motion.active;
     machine.classList.toggle('running',on);
     run.lastChild.textContent = on ? 'Stop flow' : 'Run flow';
     run.setAttribute('aria-pressed', on);
+    stages.setAttribute('aria-live', on ? 'off' : 'polite');
+  }
+  function play(on) {
+    autoplay = on;
+    elapsed = 0;
+    syncFlow();
     if (on) select(0);
   }
   function choose(i) {
@@ -222,6 +230,8 @@ function pipeline() {
     });
   });
   run.addEventListener('click',()=>play(!autoplay));
+  document.addEventListener('motionchange',syncFlow);
+  syncFlow();
   select(0);
   tabs.hidden = false;
   Promise.all(layers.map(img=>img.decode())).then(()=>{
@@ -242,17 +252,15 @@ function pipeline() {
     plates.addEventListener('pointerleave',()=>{x = y = 0;});
     motion.register(machine, (time,dt,moving) => {
       if (!moving) {
-        play(false);
         plates.style.transform = '';
         return;
       }
       pitch = ease(pitch,y,dt);
       yaw = ease(yaw,x,dt);
       plates.style.transform = 'perspective(900px) rotateX('+(-pitch*16)+'deg) rotateY('+(yaw*21)+'deg)';
-      if (autoplay && (elapsed+=dt)>3) {
-        elapsed = 0;
-        if (index===2) play(false);
-        else select(index+1);
+      if (autoplay && (elapsed+=dt)>=3) {
+        elapsed -= 3;
+        select((index+1)%buttons.length);
       }
     });
   }).catch(()=>{}); // The composite image remains if a layer cannot be loaded.
