@@ -50,33 +50,6 @@ function navigation() {
   update();
 }
 
-function pipeline() {
-  const tabs = $('.tabs');
-  const buttons = Array.from(tabs.children);
-  function select(index) {
-    buttons.forEach((button, i) => {
-      const panel = document.getElementById(button.getAttribute('aria-controls'));
-      button.setAttribute('aria-pressed', i === index);
-      panel.setAttribute('aria-hidden', i !== index);
-    });
-  }
-  buttons.forEach((button, i) => {
-    button.addEventListener('click', () => {
-      button.focus({preventScroll: true});
-      select(i);
-    });
-    button.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-      const delta = event.key === 'ArrowLeft' ? -1 : 1;
-      const next = (i + delta + buttons.length) % buttons.length;
-      buttons[next].focus();
-      select(next);
-    });
-  });
-  select(0);
-  tabs.hidden = false;
-}
-
 function book() {
   const button = $('.flip');
   const art = $('.book-art');
@@ -109,115 +82,176 @@ function copyEmail() {
   });
 }
 
-// Sample the same trefoil and camera angles used for the Blender render.
-// Generate paths once, then only advance the packets along them.
-function traceChannels() {
-  const {sin, cos, PI, hypot} = Math;
-  const TAU = 2 * PI;
-  const steps = 400;
-  const rotate = (x, y, angle) => [x*cos(angle) - y*sin(angle), x*sin(angle) + y*cos(angle)];
-  const points = [];
-  let distance = 0;
-  let previous;
-  for (let i = 0; i <= steps; i++) {
-    const t = TAU * i / steps;
-    const x = sin(t) + 2*sin(2*t);
-    const y = cos(t) - 2*cos(2*t);
-    const z = -sin(3*t);
-    const dx = cos(t) + 4*cos(2*t);
-    const dy = -sin(t) + 4*sin(2*t);
-    const dz = -3*cos(3*t);
-    const len = hypot(dx, dy, dz);
-    const xy = hypot(dx, dy);
-    if (previous) distance += hypot(x-previous.x, y-previous.y, z-previous.z);
-    const u = [dy/xy, -dx/xy, 0];
-    const v = [dz*dx/(xy*len), dz*dy/(xy*len), -xy/len];
-    previous = {x, y, z, distance, u, v};
-    points.push(previous);
-  }
-  const lines = [];
-  let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
-  for (let j = 0; j < 24; j++) {
-    const phase = TAU * j / 24;
-    const path = new Path2D();
-    for (const p of points) {
-      const twist = TAU * (20/360 - p.distance/distance);
-      const [u,v] = rotate(.69*cos(phase), .64*sin(phase), twist);
-      const x = p.x + p.u[0]*u + p.v[0]*v;
-      const y = p.y + p.u[1]*u + p.v[1]*v;
-      const z = p.z + p.u[2]*u + p.v[2]*v;
-      const [ry, rz] = rotate(y, z, TAU*4/360);
-      const [rx] = rotate(x, rz, TAU*19/360);
-      const [px, py] = rotate(rx, ry, TAU*52/360);
-      left = Math.min(left, px);
-      right = Math.max(right, px);
-      bottom = Math.min(bottom, py);
-      top = Math.max(top, py);
-      path.lineTo(px, py);
+// One clock for visible scenes. Pausing also stops their timelines advancing.
+const motion = (() => {
+  const button = $('#motion');
+  const root = document.documentElement;
+  const scenes = new Map();
+  let active = !reducedMotion.matches;
+  let frame = 0, last = 0;
+  try {
+    if (localStorage.getItem('portfolio-motion') === 'off') active = false;
+  } catch {}
+  const paint = (scene, dt) => {
+    scene.elapsed += dt;
+    try {
+      scene.fn(scene.elapsed, dt, active);
+    } catch (error) {
+      scenes.delete(scene.el);
+      console.warn('Animation unavailable', error);
     }
-    path.closePath();
-    lines.push(path);
+  };
+  function request() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
   }
-  return {lines, x: (left+right)/2, y: (bottom+top)/2, scale: Math.max(right-left,top-bottom)*1.05};
-}
-
-function sculpture() {
-  const figure = $('#sculpture');
-  const button = $('#xray');
-  const canvas = $('.model canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx || !window.Path2D || !window.IntersectionObserver) return;
-  let model, frame, last = 0, visible = true, enabled = false;
-
-  function draw(time) {
-    const {lines, x, y, scale} = model;
-    const k = canvas.width / scale;
-    ctx.setTransform(k, 0, 0, -k, canvas.width/2 - x*k, canvas.height/2 + y*k);
-    ctx.clearRect(-10,-10,20,20);
-    ctx.lineWidth = .012;
-    ctx.strokeStyle = '#1717159e';
-    ctx.setLineDash([]);
-    for (const path of lines) ctx.stroke(path);
-    ctx.strokeStyle = '#f24b08';
-    ctx.lineCap = 'round';
-    lines.forEach((path, i) => {
-      ctx.setLineDash([.14 + (i % 3)*.10, 3.2 + i*.12]);
-      ctx.lineWidth = .036;
-      ctx.lineDashOffset = -time*(.0008 + i*.000022) - i*1.912;
-      ctx.stroke(path);
-    });
-  }
-  function tick(time) {
-    if (time-last >= 32) {
-      draw(time);
-      last = time;
+  function tick(now) {
+    frame = 0;
+    let visible = false;
+    const dt = active && last ? Math.min((now-last)/1000, .05) : 0;
+    last = now;
+    for (const scene of scenes.values()) {
+      if (!scene.visible) continue;
+      visible = true;
+      paint(scene, dt);
     }
-    frame = requestAnimationFrame(tick);
+    if (visible && active) request();
+    else last = 0;
   }
-  function refresh() {
-    cancelAnimationFrame(frame);
-    if (!enabled || !visible || document.hidden) return;
-    model ??= traceChannels();
-    draw(0);
-    if (!reducedMotion.matches) frame = requestAnimationFrame(tick);
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const scene = scenes.get(entry.target);
+      if (scene) scene.visible = entry.isIntersecting;
+    }
+    request();
+  });
+  const register = (el, fn) => {
+    scenes.set(el, {el, fn, elapsed: 0, visible: false});
+    observer.observe(el);
+  };
+  function sync() {
+    root.classList.toggle('still', !active);
+    button.title = active ? 'Pause motion' : 'Play motion';
+    button.setAttribute('aria-label', button.title);
+    if (!active) {
+      for (const effect of document.getAnimations()) {
+        if (effect.id === 'kinetic') effect.cancel();
+      }
+    }
+    last = 0;
+    request();
   }
   button.hidden = false;
   button.addEventListener('click', () => {
-    enabled = !enabled;
-    button.setAttribute('aria-pressed', enabled);
-    figure.classList.toggle('x-ray', enabled);
-    refresh();
+    active = !active;
+    try { localStorage.setItem('portfolio-motion', active ? 'on' : 'off'); } catch {}
+    sync();
   });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    refresh();
-  }).observe(figure);
-  document.addEventListener('visibilitychange', refresh);
-  reducedMotion.addEventListener('change', refresh);
+  reducedMotion.addEventListener('change', e => {
+    active = !e.matches;
+    sync();
+  });
+  document.addEventListener('visibilitychange', () => {
+    last = 0;
+    if (!document.hidden) request();
+  });
+  window.addEventListener('resize', request, {passive: true});
+  sync();
+  return {register, request, get active() { return active; }};
+})();
+
+const clamp = (x, a=0, b=1) => Math.min(b, Math.max(a, x));
+const ease = (a,b,dt,rate=8) => a+(b-a)*(1-Math.exp(-rate*dt));
+const animate = (el, frames, options={}) => {
+  if (motion.active && el.animate) {
+    return el.animate(frames, {id:'kinetic', duration:650, easing:'cubic-bezier(.16,.78,.26,1)', ...options});
+  }
+};
+
+function pipeline() {
+  const tabs = $('.tabs');
+  const machine = $('.machine');
+  const run = $('.run');
+  const buttons = Array.from(tabs.children);
+  const plates = document.createElement('div');
+  plates.className = 'plates';
+  const layers = buttons.map((button, i) => {
+    const img = new Image(900, 900);
+    img.className = 'layer';
+    img.alt = '';
+    img.src = 'assets/img/layer'+i+'.webp';
+    plates.append(img);
+    return img;
+  });
+  let index = 0, autoplay = false, elapsed = 0;
+  function select(next) {
+    index = next;
+    buttons.forEach((button, i) => {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      button.setAttribute('aria-pressed', i === index);
+      panel.setAttribute('aria-hidden', i !== index);
+      layers[i].classList.toggle('selected', i === index);
+      layers[i].style.setProperty('--shift', Math.sign(i-index)*5+'%');
+      if (i === index) animate(panel,[{opacity:.4, transform:'translateY(12px)'},{}]);
+    });
+  }
+  function play(on) {
+    autoplay = on;
+    elapsed = 0;
+    machine.classList.toggle('running',on);
+    run.lastChild.textContent = on ? 'Stop flow' : 'Run flow';
+    run.setAttribute('aria-pressed', on);
+    if (on) select(0);
+  }
+  function choose(i) {
+    play(false);
+    buttons[i].focus({preventScroll:true});
+    select(i);
+  }
+  buttons.forEach((button,i)=>{
+    button.addEventListener('click',()=>choose(i));
+    button.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') choose((i+2)%3);
+      if (e.key === 'ArrowRight') choose((i+1)%3);
+    });
+  });
+  run.addEventListener('click',()=>play(!autoplay));
+  select(0);
+  tabs.hidden = false;
+  Promise.all(layers.map(img=>img.decode())).then(()=>{
+    machine.append(plates);
+    machine.classList.add('exploded');
+    machine.dispatchEvent(new Event('assembled'));
+    run.hidden = false;
+    plates.addEventListener('click', e => {
+      const box = plates.getBoundingClientRect();
+      choose(clamp(Math.floor(((e.clientY-box.top)/box.height-.16)*4.3),0,2));
+    });
+    let x = 0, y = 0, pitch = 0, yaw = 0;
+    plates.addEventListener('pointermove', e => {
+      const box = plates.getBoundingClientRect();
+      x = (e.clientX-box.left)/box.width-.5;
+      y = (e.clientY-box.top)/box.height-.5;
+    });
+    plates.addEventListener('pointerleave',()=>{x = y = 0;});
+    motion.register(machine, (time,dt,moving) => {
+      if (!moving) {
+        play(false);
+        plates.style.transform = '';
+        return;
+      }
+      pitch = ease(pitch,y,dt);
+      yaw = ease(yaw,x,dt);
+      plates.style.transform = 'perspective(900px) rotateX('+(-pitch*16)+'deg) rotateY('+(yaw*21)+'deg)';
+      if (autoplay && (elapsed+=dt)>3) {
+        elapsed = 0;
+        if (index===2) play(false);
+        else select(index+1);
+      }
+    });
+  }).catch(()=>{}); // The composite image remains if a layer cannot be loaded.
 }
 
 navigation();
 pipeline();
 book();
 copyEmail();
-sculpture();
