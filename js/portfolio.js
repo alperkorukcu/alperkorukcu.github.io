@@ -85,6 +85,7 @@ function copyEmail() {
 // One clock for visible scenes. Pausing also stops their timelines advancing.
 const motion = (() => {
   const button = $('#motion');
+  const boot = $('#boot');
   const root = document.documentElement;
   const scenes = new Map();
   let active = !reducedMotion.matches;
@@ -106,6 +107,10 @@ const motion = (() => {
   }
   function tick(now) {
     frame = 0;
+    if (boot.open && !boot.classList.contains('revealing')) {
+      last = 0;
+      return;
+    }
     let visible = false;
     const dt = active && last ? Math.min((now-last)/1000, .05) : 0;
     last = now;
@@ -155,6 +160,8 @@ const motion = (() => {
     if (!document.hidden) request();
   });
   window.addEventListener('resize', request, {passive: true});
+  boot.addEventListener('reveal', request);
+  boot.addEventListener('close', request);
   sync();
   return {register, request, get active() { return active; }};
 })();

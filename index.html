@@ -26,14 +26,59 @@
 <meta property="og:image:alt" content="Yunus Alper Körükcü, Senior Data Engineer in Berlin">
 <link rel="preload" href="assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" imagesrcset="assets/img/loop-360.webp 360w, assets/img/loop-640.webp 640w, assets/img/loop-1024.webp 1024w, assets/img/loop.webp 1440w" imagesizes="(max-width: 520px) 73vw, (max-width: 760px) 380px, (max-width: 1100px) 43vw, (max-width: 1580px) 37vw, 600px">
-<link rel="stylesheet" href="portfolio.css?v=2">
+<link rel="preload" href="assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="portfolio.css?v=3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Yunus Alper Körükcü", "jobTitle": "Senior Data Engineer", "url": "https://alperkorukcu.github.io/", "image": "https://alperkorukcu.github.io/assets/img/alper-portrait.jpg", "email": "mailto:alperkorukcu@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "Berlin", "addressCountry": "DE"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Karabük University"}, "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Google Cloud Certified Professional Data Engineer"}, "knowsAbout": ["Apache Kafka", "Spark Structured Streaming", "Apache Spark", "Oracle GoldenGate", "Apache Airflow", "BigQuery", "Apache Impala", "Apache Hive", "HBase", "PostgreSQL", "SQL", "Python", "Data modeling"], "sameAs": ["https://www.linkedin.com/in/yunus-alper-korukcu/", "https://alper-korukcu.medium.com/", "https://github.com/alperkorukcu"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "The Waking Worlds, Episode One", "author": [{"@type": "Person", "name": "Yunus Alper Körükcü", "url": "https://alperkorukcu.github.io/"}, {"@type": "Person", "name": "Fırat Keleş"}], "url": "https://thewakingworlds.com/", "genre": ["Science fiction", "Fantasy"], "inLanguage": "en", "image": "https://alperkorukcu.github.io/assets/img/ww-front.webp", "workExample": [{"@type": "Book", "bookFormat": "https://schema.org/EBook", "url": "https://www.amazon.de/dp/B0HLT3CZ99"}, {"@type": "Book", "bookFormat": "https://schema.org/Paperback", "url": "https://www.amazon.de/dp/B0HLSNVBLF"}, {"@type": "Book", "bookFormat": "https://schema.org/Hardcover", "url": "https://www.amazon.de/dp/B0HLVRRJGW"}]}</script>
-<script src="js/portfolio.js?v=2" defer></script>
-<script src="js/flow.js" defer></script>
-<script src="js/kinetic.js" defer></script>
+<script src="js/portfolio.js?v=3" defer></script>
+<script src="js/flow.js?v=3" defer></script>
+<script src="js/kinetic.js?v=3" defer></script>
+<script src="js/boot.js" defer></script>
 </head>
 <body id="top">
+<dialog id="boot" aria-label="Portfolio terminal intro">
+  <div class="shutters" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="boot-screen wrap">
+    <div class="boot-head">
+      <div class="boot-id" aria-hidden="true">Yunus Alper Körükcü <span>/</span> Portfolio</div>
+      <form method="dialog"><button type="submit" autofocus>Skip intro <kbd>Esc</kbd></button></form>
+    </div>
+    <div class="boot-main" aria-hidden="true">
+      <div class="shell">
+        <div class="log">
+          <p><b>$</b> <strong>spark-submit</strong> --name alper portfolio.py</p>
+          <p><b>INFO</b>  SparkContext: running as <strong>senior-data-engineer</strong></p>
+          <p><b>INFO</b>  Kafka: subscribed to <strong>experience</strong> [7+ years]</p>
+          <p><b>INFO</b>  Checkpoint: replaying offsets from <strong>2019-11</strong></p>
+          <p><b>INFO</b>  Validation: <strong>0 bad records</strong></p>
+          <p><b>READY</b> Streaming query is active</p>
+        </div>
+        <div class="boot-number"><span>000</span><em>%</em></div>
+      </div>
+      <div class="plot">
+        <canvas></canvas>
+        <div class="scan-beam"></div>
+      </div>
+    </div>
+    <div class="boot-track mono" aria-hidden="true">
+      <div class="track"><i></i></div>
+      <div class="phases"><span>Submit</span><span>Subscribe</span><span>Validate</span><span>Stream</span></div>
+    </div>
+  </div>
+</dialog>
+<script>
+// Open before first paint. The native skip button and timeout work even if a script fails.
+(() => {
+  const intro = document.getElementById('boot');
+  if (!intro.showModal || location.hash || document.hidden ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+  try { if (localStorage.getItem('portfolio-motion') === 'off') return; } catch {}
+  intro.showModal();
+  const timeout = setTimeout(() => intro.close(), 5000);
+  intro.addEventListener('close', () => clearTimeout(timeout), {once:true});
+})();
+</script>
 <a class="skip" href="#source">Skip to content</a>
 <header>
   <div class="wrap bar">
@@ -50,6 +95,9 @@
       <a href="#about">About</a>
     </nav>
     <div class="utilities">
+      <button id="replay" type="button" aria-label="Replay terminal intro" title="Replay terminal intro" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+      </button>
       <button id="motion" type="button" aria-label="Pause motion" title="Pause motion" hidden>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M6 4v16l13-8z"/></svg>
       </button>

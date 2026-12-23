@@ -138,14 +138,18 @@
         ],{delay:enter?i*24:distance*38,duration:enter?925:640,fill:enter?'backwards':'none',easing:'cubic-bezier(.15,.55,.31,1)'});
       });
     }
-    wave(0,true);
+    function entrance() {
+      wave(0,true);
+      for (const [i,el] of all('.status,.role,.pitch,.summary .actions').entries()) {
+        animate(el,[{opacity:.08,transform:'translateY(25px)'}, {opacity:1,transform:'none'}],{delay:130+i*100,duration:720,fill:'backwards'});
+      }
+    }
+    entrance();
+    $('#boot').addEventListener('reveal', () => { if (scrollY<50) entrance(); });
     letters.forEach((g,i)=>{
       g.addEventListener('pointerenter',()=>wave(i,false));
       g.addEventListener('pointerdown',()=>wave(i,false));
     });
-    for (const [i,el] of all('.status,.role,.pitch,.summary .actions').entries()) {
-      animate(el,[{opacity:.08,transform:'translateY(25px)'}, {opacity:1,transform:'none'}],{delay:130+i*100,duration:720,fill:'backwards'});
-    }
     // A clip reveal and a separate number reel keep the actual numbers in the DOM.
     const watch = new IntersectionObserver(entries=>{
       for(const entry of entries) {
@@ -233,7 +237,7 @@
     fx.setAttribute('aria-hidden','true');
     document.body.append(fx);
     document.addEventListener('pointerdown',e=>{
-      if(!motion.active || !e.isPrimary || e.button!==0 || e.target.closest('#motion')) return;
+      if(!motion.active || !e.isPrimary || e.button!==0 || e.target.closest('#motion,#replay,#boot')) return;
       const big=e.target.closest('.grab, #remix, .brand, .volume, .run, .plates, .portrait');
       const count=big?34:10;
       for(let i=0;i<count;i++){
@@ -518,7 +522,17 @@
   }
 
   signal();
-  type();
+  const boot = $('#boot');
+  if (boot.open) {
+    // Both skipping and the timed reveal should start the entrance exactly once.
+    const start = () => {
+      boot.removeEventListener('reveal',start);
+      boot.removeEventListener('close',start);
+      type();
+    };
+    boot.addEventListener('reveal',start);
+    boot.addEventListener('close',start);
+  } else type();
   scrollEffects();
   sparks();
   portrait();

@@ -1,6 +1,6 @@
 'use strict';
 
-(() => {
+const flowMesh = (() => {
   const panel = $('#sculpture');
   const canvas = $('.knot');
   const grab = $('.grab');
@@ -52,6 +52,8 @@
     return verts;
   }
 
+  // The terminal samples this same mesh before the solid filaments take over.
+  const mesh = geometry(0);
   const vertex = `#version 300 es
     precision highp float;
     layout(location=0) in vec3 positionA;
@@ -154,7 +156,7 @@
       if (!buffers[shape]) {
         buffers[shape]=gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER,buffers[shape]);
-        gl.bufferData(gl.ARRAY_BUFFER,geometry(shape),gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER,shape===0?mesh:geometry(shape),gl.STATIC_DRAW);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER,buffers[shape]);
       for(let i=0;i<3;i++) {
@@ -320,6 +322,7 @@
     motion.request();
   });
 
+  const fromTerminal = $('#boot').open;
   motion.register(panel,(time,dt,moving)=>{
     if (!moving) {
       vx=vy=px=py=scroll=0; transition=1; wire=Number(inspect);
@@ -335,7 +338,7 @@
     }
     const progress=transition*transition*(3-2*transition);
     const burst=sin(progress*PI);
-    const intro=moving?Math.max(0,1-time/1.6)**3:0;
+    const intro=moving&&!fromTerminal?Math.max(0,1-time/1.6)**3:0;
     const t=time;
     draw({from,to,morph:progress,time:t,wire,
       x:.07+rx+py+.24*sin(t*.71)-intro*.84,
@@ -345,4 +348,5 @@
       spread:.42*intro+.32*burst});
     panel.classList.add('ready');
   });
+  return {mesh,rings,sides};
 })();

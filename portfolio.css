@@ -593,3 +593,150 @@ h1 { perspective:800px }
   .tools-panel { grid-row:2 }
   .spin-stack { margin-top:12px }
 }
+
+/* Terminal intro */
+#replay {
+  display:grid; place-items:center; width:42px; height:42px; margin-right:-9px;
+  border-radius:50%; color:var(--rust); border:1px solid var(--line);
+}
+#replay .icon { width:20px; stroke-width:2.2 }
+#replay:hover { color:var(--paper); background:var(--orange) }
+.still #replay, #boot:not([open]) { display:none }
+html:has(#boot[open]) { overflow:hidden }
+#boot {
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  padding:0; margin:0; border:0; overflow:hidden; background:transparent; color:var(--ink);
+  user-select:none; -webkit-user-select:none; touch-action:pinch-zoom; cursor:pointer;
+}
+#boot::backdrop { background:transparent }
+.shutters { position:absolute; inset:0; display:flex; flex-direction:column }
+.shutters i { flex:1; margin-bottom:-1px; background:var(--paper); position:relative }
+.shutters i::after {
+  content:""; position:absolute; inset:0 0 0 auto; width:0;
+  background:linear-gradient(90deg, transparent, #ff510d38 75%, var(--orange) 99%, #ffdfab);
+}
+.shutters i:nth-child(even)::after { right:auto; left:0; transform:scaleX(-1) }
+#boot.revealing .shutters i::after { width:14vw }
+.boot-screen {
+  height:100%; position:relative; display:grid;
+  grid-template-rows:min(var(--nav),14%) minmax(0,1fr) min(12%,105px);
+}
+.boot-head, .boot-id, .boot-head button, .phases { display:flex; align-items:center }
+.boot-head { border-bottom:1px solid var(--line); justify-content:space-between; position:relative; z-index:1 }
+.boot-id { font-size:clamp(15px,1.3vw,21px); font-weight:550; letter-spacing:-.03em; gap:.68em }
+.boot-id::before { content:">_"; font:700 1.22em/1 var(--mono); color:var(--orange); letter-spacing:-.1em }
+.boot-id span { color:var(--orange) }
+.boot-head button { font:500 14px/1 var(--mono); height:42px; gap:14px }
+.boot-head button:hover { color:var(--rust) }
+.boot-head kbd {
+  font:500 12px/1 var(--mono); color:var(--copy); border:1px solid #47484c;
+  text-transform:uppercase; padding:6px 8px; border-radius:5px;
+}
+.boot-head button:focus-visible { outline:none; text-decoration:underline; text-underline-offset:6px; text-decoration-color:var(--rust) }
+.boot-main {
+  display:grid; position:relative; align-items:center; pointer-events:none;
+  grid-template-columns:52% 48%; min-height:0;
+}
+.shell { position:relative; z-index:1; pointer-events:none }
+.log { font:450 min(1.38vw,22px,3.8vh)/2 var(--mono); letter-spacing:-.02em; color:#b7b7c1 }
+.log p { white-space:pre; width:max-content; position:relative; visibility:hidden }
+.log p:first-child { margin-bottom:.8em; color:var(--ink); visibility:visible; clip-path:inset(0 100% 0 0) }
+.log b { color:var(--rust); font-weight:600 }
+.log strong { font-weight:550; color:var(--ink) }
+.log p:last-child { color:#ffa365 }
+.log p.typing::after {
+  content:""; position:absolute; left:var(--cursor); top:24%; width:.6em; height:52%;
+  background:var(--orange); box-shadow:0 0 15px #ff5a14a0;
+}
+.boot-number {
+  display:flex; align-items:baseline; margin:.26em 0 0 -.046em;
+  font:700 min(14.5vw,237px,26vh)/.85 Instrument, Arial, sans-serif;
+  letter-spacing:-.023em; font-variant-numeric:tabular-nums;
+}
+.boot-number em { color:var(--orange); font-style:normal; font-size:.39em; margin-left:.16em; letter-spacing:-.065em }
+#boot.locked .boot-number { color:var(--orange) }
+.plot {
+  position:relative; width:min(100%,61vh); aspect-ratio:1; justify-self:center;
+  color:#dc713d; background:
+    linear-gradient(currentColor,currentColor) left top/14px 1px,
+    linear-gradient(currentColor,currentColor) left top/1px 14px,
+    linear-gradient(currentColor,currentColor) right top/14px 1px,
+    linear-gradient(currentColor,currentColor) right top/1px 14px,
+    linear-gradient(currentColor,currentColor) left bottom/14px 1px,
+    linear-gradient(currentColor,currentColor) left bottom/1px 14px,
+    linear-gradient(currentColor,currentColor) right bottom/14px 1px,
+    linear-gradient(currentColor,currentColor) right bottom/1px 14px;
+  background-repeat:no-repeat;
+}
+.plot::before, .plot::after { position:absolute; content:""; inset:-20%; pointer-events:none }
+.plot::before { background:radial-gradient(closest-side,#fe450d24 0%, #ff4d000b 65%, transparent) }
+.plot::after {
+  background:radial-gradient(#ff975f70 .83px,transparent 1px) center / 20px 20px;
+  mask-image:radial-gradient(closest-side, #0009 48%,transparent);
+}
+.plot canvas {
+  position:absolute; inset:-25%; width:150%; height:150%; z-index:1;
+  mask-image:radial-gradient(closest-side,black 73%,transparent);
+}
+.scan-beam {
+  position:absolute; z-index:2; height:1px; width:112%; left:-6%; top:0; opacity:0;
+  background:linear-gradient(90deg, transparent, var(--orange) 17%,#fff5cc, var(--orange) 83%, transparent);
+}
+.scan-beam::before {
+  content:""; position:absolute; inset:-14px 4%;
+  background:radial-gradient(closest-side,#ff480d6e,transparent);
+}
+.boot-track { padding-top:5px; font-size:clamp(11px,1vw,15px); color:var(--copy) }
+.track {
+  height:13px; background:#2c2d31;
+  mask-image:repeating-linear-gradient(90deg,black 0 calc(1% - 3px),transparent calc(1% - 3px) 1%);
+}
+.track i { display:block; height:100%; background:var(--orange); transform-origin:left; transform:scaleX(0) }
+.phases { justify-content:space-between; margin-top:min(2vh,17px) }
+.phases span { display:flex; gap:.65em; align-items:center }
+.phases span::before { content:""; width:6px; height:6px; background:#5a5a61 }
+.phases span.on { color:var(--rust) }
+.phases span.on::before { background:var(--orange); box-shadow:0 0 10px #ff5a14 }
+@media (min-width:761px) and (max-width:1100px) {
+  .bar { grid-template-columns:auto 1fr auto }
+  .bar nav { justify-content:center }
+}
+@media (max-width:900px) {
+  #replay { width:38px; height:38px; margin-right:0 }
+  .log { font-size:min(1.49vw,3.7vh) }
+}
+@media (max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5) {
+  .boot-screen { grid-template-rows:min(10%,90px) minmax(0,1fr) min(10%,84px) }
+  .boot-main { display:flex; flex-direction:column; justify-content:space-evenly }
+  .plot { order:-1; width:min(84%,37vh) }
+  .shell { align-self:center; width:max-content; max-width:100% }
+  .log { font-size:min(2.94vw,1.9vh); line-height:1.88 }
+  .log p:first-child { margin-bottom:.55em }
+  .boot-number { font-size:min(25vw,12vh); margin-top:.22em }
+}
+@media (max-width:760px), (max-height:500px) {
+  .boot-head button { gap:8px; font-size:12px }
+  .boot-head kbd { display:none }
+  .boot-track { font-size:min(2.6vw,12px); letter-spacing:0 }
+  .track { height:8px; mask-image:repeating-linear-gradient(90deg,black 0 calc(2% - 2px),transparent calc(2% - 2px) 2%) }
+  .phases span { gap:.4em }
+  .phases span::before { width:4px; height:4px }
+  .boot-id { gap:.5em; font-size:min(3.2vw,15px) }
+  .plot::after { background-size:14px 14px }
+}
+@media (max-width:405px) {
+  .bar { column-gap:6px }
+  .utilities { gap:5px }
+  .bar .dark { padding:0 12px }
+  .bar .dark .icon { display:none }
+}
+@media (max-width:350px) {
+  .bar .logo { width:58px }
+  .bar .dark { padding:0 10px; font-size:13px }
+  .boot-id::before { display:none }
+}
+@media (max-height:500px) {
+  .phases { margin-top:1.15vh }
+  .track { height:5px }
+  .boot-head button { height:32px }
+}
